@@ -4,6 +4,7 @@ import {
   getPendingLogbooks,
   getAllLogbooks,
   fetchLogbookStats,
+  getAssignedStudentsForSupervisor,
   getHomePageForRole,
   escapeHtml,
   formatDate,
@@ -73,7 +74,20 @@ async function renderSupervisorDashboard(user) {
   const studentLoadTarget = document.getElementById('supervisor-student-load');
   const reviewedBody = document.getElementById('supervisor-reviewed-body');
   try {
-    const [pendingEntries, stats, allLogbooks] = await Promise.all([getPendingLogbooks(), fetchLogbookStats({}), getAllLogbooks({ limit: 200 })]);
+    let assignedStudents = [];
+    let allocationError = null;
+    try {
+      assignedStudents = await getAssignedStudentsForSupervisor(user.id);
+    } catch (e) {
+      allocationError = e;
+      console.warn('Allocation lookup failed (migration may be missing):', e);
+    }
+    const assignedIds = new Set((assignedStudents || []).map((s) => s.id));
+    const scopeNote = assignedIds.size === 0;
+    // Secure default: if allocation lookup fails, show no student records.
+    const [pendingEntriesAll, allLogbooksAll] = allocationError ? [[], []] : await Promise.all([getPendingLogbooks(), getAllLogbooks({ limit: 300 })]);
+    const pendingEntries = pendingEntriesAll.filter((e) => assignedIds.has(e.userId));
+    const allLogbooks = allLogbooksAll.filter((e) => assignedIds.has(e.userId));
     const myReviewed = allLogbooks
       .filter((entry) => entry.reviewedBy === user.id && entry.status !== 'Pending')
       .sort((a, b) => String(b.reviewedAt || b.date || '').localeCompare(String(a.reviewedAt || a.date || '')));
@@ -84,7 +98,8 @@ async function renderSupervisorDashboard(user) {
     const pendingOldestFirst = [...pendingEntries].sort((a, b) => String(a.date || a.created_at || '').localeCompare(String(b.date || b.created_at || '')));
 
     if (focusText) {
-      if (pendingEntries.length === 0) focusText.textContent = myReviewedCount > 0 ? `No pending submissions right now. You've reviewed ${myReviewedCount} ${myReviewedCount === 1 ? 'entry' : 'entries'} so far.` : 'No pending submissions right now. You are all caught up.';
+      if (scopeNote) focusText.textContent = 'No assigned students found for your account. Ask an administrator to assign students before reviewing logbooks.';
+      else if (pendingEntries.length === 0) focusText.textContent = myReviewedCount > 0 ? `No pending submissions right now. You've reviewed ${myReviewedCount} ${myReviewedCount === 1 ? 'entry' : 'entries'} so far.` : 'No pending submissions right now. You are all caught up.';
       else { const wait = daysBetween(pendingOldestFirst[0]?.date || pendingOldestFirst[0]?.created_at); focusText.textContent = `${pendingEntries.length} ${pendingEntries.length === 1 ? 'submission needs' : 'submissions need'} your review. Oldest has been waiting ${formatWaiting(wait).toLowerCase()}.`; }
     }
 
@@ -120,7 +135,6 @@ async function renderSupervisorDashboard(user) {
 
     const pendingBadge = document.getElementById('pending-count-badge');
     if (pendingBadge) pendingBadge.textContent = String(pendingEntries.length);
-    void stats;
   } catch (error) {
     console.error('Unable to load supervisor dashboard:', error);
     showError(statsTarget, 'Unable to load supervisor dashboard data. Please refresh.');

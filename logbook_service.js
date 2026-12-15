@@ -241,6 +241,155 @@ export async function reviewLogbook({ id, status, comment }) {
   return { data, error: error?.message || null };
 }
 
+export async function getMyAllocations(user, { activeOnly = true } = {}) {
+  let query = supabase
+    .from('supervisor_student_allocations')
+    .select('id, student_id, supervisor_id, assigned_by, active, assigned_at, unassigned_at, notes, created_at, student:profiles!supervisor_student_allocations_student_id_fkey(id, full_name, email, registration_number, role), supervisor:profiles!supervisor_student_allocations_supervisor_id_fkey(id, full_name, email, registration_number, role)')
+    .order('assigned_at', { ascending: false });
+  if (activeOnly) query = query.eq('active', true);
+  if (user?.role === 'supervisor') query = query.eq('supervisor_id', user.id);
+  if (user?.role === 'student') query = query.eq('student_id', user.id);
+  const { data, error } = await query;
+  if (error) throw new Error(error.message);
+  return (data || []).map((row) => ({
+    id: row.id,
+    studentId: row.student_id,
+    supervisorId: row.supervisor_id,
+    assignedBy: row.assigned_by,
+    active: !!row.active,
+    assignedAt: row.assigned_at,
+    unassignedAt: row.unassigned_at,
+    notes: row.notes || '',
+    studentName: row.student?.full_name || 'Student',
+    studentEmail: row.student?.email || '',
+    studentRegNo: row.student?.registration_number || '',
+    supervisorName: row.supervisor?.full_name || 'Supervisor',
+    supervisorEmail: row.supervisor?.email || '',
+  }));
+}
+
+export async function getAssignedStudentsForSupervisor(supervisorId) {
+  const { data, error } = await supabase
+    .from('supervisor_student_allocations')
+    .select('student_id, active, assigned_at, student:profiles!supervisor_student_allocations_student_id_fkey(id, full_name, email, registration_number, role, account_status)')
+    .eq('supervisor_id', supervisorId)
+    .eq('active', true)
+    .order('assigned_at', { ascending: false });
+  if (error) throw new Error(error.message);
+  return (data || []).map((row) => ({
+    id: row.student?.id || row.student_id,
+    fullname: row.student?.full_name || 'Student',
+    email: row.student?.email || '',
+    regno: row.student?.registration_number || '',
+    role: row.student?.role || 'student',
+    accountStatus: row.student?.account_status || 'active',
+    assignedAt: row.assigned_at,
+  }));
+}
+
+export async function upsertAllocation({ studentId, supervisorId, notes = '' }) {
+  // Deactivate existing active allocation for student, then insert new active assignment.
+  const { data: { user } } = await supabase.auth.getUser();
+  const now = new Date().toISOString();
+  const { error: deactivateError } = await supabase
+    .from('supervisor_student_allocations')
+    .update({ active: false, unassigned_at: now, updated_at: now })
+    .eq('student_id', studentId)
+    .eq('active', true);
+  if (deactivateError) return { data: null, error: deactivateError.message };
+  const { data, error } = await supabase
+    .from('supervisor_student_allocations')
+    .insert({ student_id: studentId, supervisor_id: supervisorId, assigned_by: user?.id || null, active: true, notes: notes?.trim() || null })
+    .select()
+    .single();
+  return { data, error: error?.message || null };
+}
+
+export async function deactivateAllocation(id) {
+  const now = new Date().toISOString();
+  const { data, error } = await supabase
+    .from('supervisor_student_allocations')
+    .update({ active: false, unassigned_at: now, updated_at: now })
+    .eq('id', id)
+    .select()
+    .single();
+  return { data, error: error?.message || null };
+}
+
+export async function getAnnouncements() {
+  const { data, error } = await supabase
+    .from('announcements')
+    .select('id, title, body, target_role, published, created_at, created_by')
+    .eq('published', true)
+    .order('created_at', { ascending: false })
+    .limit(20);
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function createAnnouncement({ title, body, targetRole = null }) {
+  const { data: { user } } = await supabase.auth.getUser();
+  const payload = {
+    title: title?.trim(),
+    body: body?.trim(),
+    target_role: targetRole || null,
+    published: true,
+    created_by: user?.id || null,
+  };
+  const { data, error } = await supabase.from('announcements').insert(payload).select().single();
+  return { data, error: error?.message || null };
+}
+
+export async function getAuditLogs(limit = 50) {
+  const { data, error } = await supabase
+    .from('audit_logs')
+    .select('id, actor_id, action, entity_type, entity_id, details, created_at')
+    .order('created_at', { ascending: false })
+    .limit(limit);
+  if (error) throw new Error(error.message);
+  return data || [];
+}
+
+export async function resubmitLogbookEntry({ id, date, location, activities, problem, solution }, photoFile = null) {
+  const photo = await uploadLogbookPhoto(photoFile);
+  const { data, error } = await supabase.rpc('resubmit_logbook_entry', {
+    entry_id: id,
+    new_entry_date: date,
+    new_location: location?.trim() || null,
+    new_activities: activities?.trim() || '',
+    new_problem: problem?.trim() || null,
+    new_solution: solution?.trim() || null,
+    new_photo_name: photo?.name || null,
+    new_photo_url: photo?.url || null,
+    new_cloudinary_public_id: photo?.publicId || null,
+  });
+  return { data, error: error?.message || null };
+}
+
+export async function adminUpdateUserRole(userId, role) {
+  const normalized = normalizeRole(role);
+  if (!['student','supervisor','admin'].includes(normalized)) return { data: null, error: 'Invalid role.' };
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ role: normalized })
+    .eq('id', userId)
+    .select('id, role')
+    .single();
+  return { data, error: error?.message || null };
+}
+
+export async function adminUpdateAccountStatus(userId, accountStatus) {
+  const normalized = String(accountStatus || '').trim().toLowerCase();
+  if (!['active','inactive','suspended'].includes(normalized)) return { data: null, error: 'Invalid account status.' };
+  const { data, error } = await supabase
+    .from('profiles')
+    .update({ account_status: normalized })
+    .eq('id', userId)
+    .select('id, account_status')
+    .single();
+  return { data, error: error?.message || null };
+}
+
 export async function fetchLogbookStats({ fromDate, toDate, userId = null } = {}) {
   let query = supabase
     .from('logbook_entries')
@@ -301,8 +450,8 @@ export async function getAllLogbooks({ status = null, limit = 200 } = {}) {
 export async function getProfiles() {
   const { data, error } = await supabase
     .from('profiles')
-    .select('id, full_name, registration_number, email, role, created_at')
+    .select('id, full_name, registration_number, email, role, created_at, account_status, department_id, programme_id, academic_year_id, placement_organization, placement_location')
     .order('created_at', { ascending: false });
   if (error) throw new Error(error.message);
-  return (data || []).map(profileFromRow);
+  return (data || []).map((row) => ({ ...profileFromRow(row), accountStatus: row.account_status || 'active', departmentId: row.department_id || null, programmeId: row.programme_id || null, academicYearId: row.academic_year_id || null, placementOrganization: row.placement_organization || '', placementLocation: row.placement_location || '' }));
 }

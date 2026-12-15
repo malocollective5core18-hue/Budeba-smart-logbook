@@ -1,4 +1,4 @@
-import { getCurrentUser, getAllLogbooks, logoutUser, getHomePageForRole, escapeHtml, getInitials, formatDate } from './logbook_service.js';
+import { getCurrentUser, getAllLogbooks, getAssignedStudentsForSupervisor, logoutUser, getHomePageForRole, escapeHtml, getInitials, formatDate } from './logbook_service.js';
 
 const user = await getCurrentUser();
 if (!user) {
@@ -97,8 +97,23 @@ async function init() {
     if (from > to) { summary.textContent = '"From date" cannot be after "To date".'; return; }
     summary.textContent = 'Generating report…';
     try {
-      const all = await getAllLogbooks({ limit: 500 });
-      const filtered = all.filter((e) => inRange(e.date, from, to));
+      let assigned = [];
+      let allocationError = null;
+      try { assigned = await getAssignedStudentsForSupervisor(user.id); } catch (e) { allocationError = e; console.warn('Allocation lookup failed:', e); }
+      const assignedIds = new Set((assigned || []).map((s) => s.id));
+      let filtered = [];
+      if (!allocationError) {
+        const all = await getAllLogbooks({ limit: 500 });
+        filtered = all.filter((e) => assignedIds.has(e.userId) && inRange(e.date, from, to));
+      }
+      if (allocationError) {
+        document.getElementById('report-summary').textContent = 'Assignment/migration setup is required before supervisor reports can be scoped safely. No records shown.';
+        document.getElementById('report-kpis').innerHTML = '';
+        document.getElementById('status-breakdown').innerHTML = '';
+        document.getElementById('monthly-breakdown').innerHTML = '';
+        return;
+      }
+      if (!assignedIds.size) document.getElementById('report-summary').textContent = 'No students are assigned to your account yet. Ask an administrator to assign students before using evaluation reports.';
       render(filtered, from, to);
     } catch (err) {
       console.error(err);

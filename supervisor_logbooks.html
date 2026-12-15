@@ -70,7 +70,7 @@
   </div>
 
   <script type="module">
-    import { getCurrentUser, getPendingLogbooks, getAllLogbooks, logoutUser, getHomePageForRole, escapeHtml, formatDate } from './logbook_service.js';
+    import { getCurrentUser, getPendingLogbooks, getAllLogbooks, getAssignedStudentsForSupervisor, logoutUser, getHomePageForRole, escapeHtml, formatDate } from './logbook_service.js';
 
     const user = await getCurrentUser();
     if (!user) {
@@ -116,18 +116,29 @@
       }
 
       try {
-        let entries;
-        if (filter === 'pending') {
-          entries = await getPendingLogbooks();
-          // oldest first for review queue
-          entries = [...entries].sort((a, b) => String(a.date || a.created_at || '').localeCompare(String(b.date || b.created_at || '')));
-        } else if (filter === 'reviewed') {
-          const all = await getAllLogbooks({ limit: 300 });
-          entries = all
-            .filter((e) => e.reviewedBy === user.id && e.status !== 'Pending')
-            .sort((a, b) => String(b.reviewedAt || b.date || '').localeCompare(String(a.reviewedAt || a.date || '')));
-        } else {
-          entries = await getAllLogbooks({ limit: 300 });
+        let assigned = [];
+        let allocationError = null;
+        try { assigned = await getAssignedStudentsForSupervisor(user.id); }
+        catch (e) { allocationError = e; console.warn('Allocation lookup failed (migration may be missing):', e); }
+        const assignedIds = new Set((assigned || []).map((s) => s.id));
+        let entries = [];
+        if (!allocationError) {
+          if (filter === 'pending') {
+            entries = (await getPendingLogbooks()).filter((e) => assignedIds.has(e.userId));
+            entries = [...entries].sort((a, b) => String(a.date || a.created_at || '').localeCompare(String(b.date || b.created_at || '')));
+          } else if (filter === 'reviewed') {
+            const all = await getAllLogbooks({ limit: 300 });
+            entries = all
+              .filter((e) => assignedIds.has(e.userId) && e.reviewedBy === user.id && e.status !== 'Pending')
+              .sort((a, b) => String(b.reviewedAt || b.date || '').localeCompare(String(a.reviewedAt || a.date || '')));
+          } else {
+            entries = (await getAllLogbooks({ limit: 300 })).filter((e) => assignedIds.has(e.userId));
+          }
+        }
+        if (allocationError) {
+          document.getElementById('subtitle').textContent = 'Assignment/migration setup is required before supervisor access can be scoped safely. No student records shown.';
+        } else if (!assignedIds.size) {
+          document.getElementById('subtitle').textContent = 'No students are assigned to your account yet. Contact an administrator for allocation.';
         }
 
         countEl.textContent = `${entries.length} ${entries.length === 1 ? 'entry' : 'entries'}`;

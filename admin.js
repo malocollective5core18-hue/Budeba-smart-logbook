@@ -1,4 +1,4 @@
-import { getCurrentUser, getProfiles, getAllLogbooks, fetchLogbookStats, logoutUser, getHomePageForRole, escapeHtml, getInitials } from './logbook_service.js';
+import { getCurrentUser, getProfiles, getAllLogbooks, fetchLogbookStats, logoutUser, getHomePageForRole, escapeHtml, getInitials, getMyAllocations, upsertAllocation, deactivateAllocation, getAnnouncements, createAnnouncement, adminUpdateUserRole } from './logbook_service.js';
 
 const currentUser = await getCurrentUser();
 if (!currentUser) {
@@ -72,6 +72,8 @@ async function init() {
     students: 'Student Accounts',
     supervisors: 'Supervisor Accounts',
     system: 'System Data',
+    allocations: 'Allocations',
+    announcements: 'Announcements',
   };
 
   function switchTab(tabId) {
@@ -216,6 +218,94 @@ async function init() {
     if (supervisorsBody) supervisorsBody.innerHTML = renderPeopleRows(supervisors, 'No supervisor accounts found.', { showStatus: true });
     setText('admin-student-count', String(students.length));
     setText('admin-supervisor-count', String(supervisors.length));
+
+    // Allocation management (requires migration 002)
+    const allocStudent = document.getElementById('alloc-student');
+    const allocSupervisor = document.getElementById('alloc-supervisor');
+    const allocNotes = document.getElementById('alloc-notes');
+    const allocStatus = document.getElementById('alloc-status');
+    const allocSaveBtn = document.getElementById('alloc-save-btn');
+    const allocBody = document.getElementById('allocations-body');
+    function setAllocStatus(msg, isError=false){ if(allocStatus){ allocStatus.textContent=msg; allocStatus.className = `text-sm ${isError?'text-rose-600':'text-slate-500'}`; } }
+    async function loadAllocations() {
+      if (!allocBody) return;
+      try {
+        const allocations = await getMyAllocations(currentUser, { activeOnly: false });
+        const active = allocations.filter(a => a.active);
+        if (allocStudent) allocStudent.innerHTML = '<option value="">Select student</option>' + students.map(s => `<option value="${s.id}">${escapeHtml(s.fullname || s.email)} (${escapeHtml(s.regno || 'no reg no')})</option>`).join('');
+        if (allocSupervisor) allocSupervisor.innerHTML = '<option value="">Select supervisor</option>' + supervisors.map(s => `<option value="${s.id}">${escapeHtml(s.fullname || s.email)}</option>`).join('');
+        allocBody.innerHTML = allocations.length ? allocations.map(a => `
+          <tr class="hover:bg-slate-50/60">
+            <td class="p-4"><div class="font-medium text-slate-900">${escapeHtml(a.studentName)}</div><div class="text-xs text-slate-500">${escapeHtml(a.studentEmail)}</div></td>
+            <td class="p-4"><div class="font-medium text-slate-900">${escapeHtml(a.supervisorName)}</div><div class="text-xs text-slate-500">${escapeHtml(a.supervisorEmail)}</div></td>
+            <td class="p-4 text-slate-600">${escapeHtml(String(a.assignedAt || '').slice(0,10) || '—')}</td>
+            <td class="p-4">${a.active ? '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-700">Active</span>' : '<span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-slate-100 text-slate-600">Inactive</span>'}</td>
+            <td class="p-4">${a.active ? `<button data-dealloc="${a.id}" class="text-rose-600 hover:text-rose-800 text-xs font-medium">Deactivate</button>` : '<span class="text-slate-400 text-xs">—</span>'}</td>
+          </tr>`).join('') : '<tr><td class="p-4 text-slate-500" colspan="5">No allocations found. Create one to scope supervisor access.</td></tr>';
+        allocBody.querySelectorAll('[data-dealloc]').forEach(btn => btn.addEventListener('click', async () => {
+          if (!confirm('Deactivate this allocation?')) return;
+          setAllocStatus('Deactivating...');
+          const { error } = await deactivateAllocation(btn.getAttribute('data-dealloc'));
+          if (error) { setAllocStatus(error, true); return; }
+          setAllocStatus('Allocation deactivated.');
+          await loadAllocations();
+        }));
+        setText('admin-active-allocations', String(active.length));
+      } catch (e) {
+        console.warn('Allocations unavailable:', e);
+        if (allocBody) allocBody.innerHTML = '<tr><td class="p-4 text-amber-700" colspan="5">Allocation table is not available yet. Apply Supabase migration <code>002_allocations_and_scope.sql</code>.</td></tr>';
+        setAllocStatus('Allocations unavailable until migration 002 is applied.', true);
+      }
+    }
+    allocSaveBtn?.addEventListener('click', async () => {
+      const studentId = allocStudent?.value;
+      const supervisorId = allocSupervisor?.value;
+      if (!studentId || !supervisorId) { setAllocStatus('Select both a student and a supervisor.', true); return; }
+      allocSaveBtn.disabled = true; setAllocStatus('Saving allocation...');
+      const { error } = await upsertAllocation({ studentId, supervisorId, notes: allocNotes?.value || '' });
+      allocSaveBtn.disabled = false;
+      if (error) { setAllocStatus(error, true); return; }
+      if (allocNotes) allocNotes.value = '';
+      setAllocStatus('Allocation saved. Supervisor access is now scoped to assigned students (after migration/policies).');
+      await loadAllocations();
+    });
+    await loadAllocations();
+
+    // Announcements (requires migration 004)
+    const annTitle = document.getElementById('ann-title');
+    const annBody = document.getElementById('ann-body');
+    const annTarget = document.getElementById('ann-target');
+    const annStatus = document.getElementById('ann-status');
+    const annSaveBtn = document.getElementById('ann-save-btn');
+    const annList = document.getElementById('ann-list');
+    function setAnnStatus(msg, isError=false){ if(annStatus){ annStatus.textContent=msg; annStatus.className=`text-sm ${isError?'text-rose-600':'text-slate-500'}`; } }
+    async function loadAnnouncements() {
+      if (!annList) return;
+      try {
+        const anns = await getAnnouncements();
+        annList.innerHTML = anns.length ? anns.map(a => `
+          <article class="p-4 rounded-lg border border-slate-200 bg-slate-50">
+            <div class="flex items-center justify-between gap-3"><h4 class="font-medium text-slate-900">${escapeHtml(a.title || '')}</h4><span class="text-xs text-slate-500">${escapeHtml(String(a.created_at||'').slice(0,10))}</span></div>
+            <p class="mt-1 text-slate-600 whitespace-pre-wrap">${escapeHtml(a.body || '')}</p>
+            <p class="mt-2 text-xs text-slate-500">Target: ${escapeHtml(a.target_role || 'all users')}</p>
+          </article>`).join('') : '<p class="text-slate-500">No announcements published yet.</p>';
+      } catch (e) {
+        console.warn('Announcements unavailable:', e);
+        annList.innerHTML = '<p class="text-amber-700">Announcements table is not available yet. Apply Supabase migration <code>004_announcements_audit.sql</code>.</p>';
+      }
+    }
+    annSaveBtn?.addEventListener('click', async () => {
+      const title = annTitle?.value?.trim(); const body = annBody?.value?.trim(); const targetRole = annTarget?.value || null;
+      if (!title || !body) { setAnnStatus('Title and message are required.', true); return; }
+      annSaveBtn.disabled = true; setAnnStatus('Publishing...');
+      const { error } = await createAnnouncement({ title, body, targetRole });
+      annSaveBtn.disabled = false;
+      if (error) { setAnnStatus(error, true); return; }
+      annTitle.value=''; annBody.value=''; annTarget.value='';
+      setAnnStatus('Announcement published.');
+      await loadAnnouncements();
+    });
+    await loadAnnouncements();
 
     // System data inventory (admin-appropriate: counts, not review actions)
     if (systemStats) {

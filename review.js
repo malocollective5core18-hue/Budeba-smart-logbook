@@ -1,4 +1,4 @@
-import { getCurrentUser, getLogbookById, reviewLogbook, getHomePageForRole, escapeHtml, formatDate } from './logbook_service.js';
+import { getCurrentUser, getLogbookById, reviewLogbook, getAssignedStudentsForSupervisor, getHomePageForRole, escapeHtml, formatDate } from './logbook_service.js';
 
 const params = new URLSearchParams(window.location.search);
 const id = params.get('id');
@@ -51,6 +51,22 @@ async function init() {
 
   try {
     const entry = await getLogbookById(id);
+    try {
+      const assigned = await getAssignedStudentsForSupervisor(user.id);
+      const assignedIds = new Set((assigned || []).map((s) => s.id));
+      if (!assignedIds.has(entry.userId)) {
+        showPageMessage('This logbook is not assigned to you. Ask an administrator to assign the student before reviewing.');
+        setBusy(true);
+        document.getElementById('back-btn')?.removeAttribute('disabled');
+        return;
+      }
+    } catch (scopeError) {
+      console.warn('Assignment scope check failed:', scopeError);
+      showPageMessage('Assignment verification failed (migrations/allocations may be missing). Review blocked for safety.');
+      setBusy(true);
+      document.getElementById('back-btn')?.removeAttribute('disabled');
+      return;
+    }
     setText('#entry-student', entry.studentName);
     setText('#entry-date', formatDate(entry.date));
     setText('#entry-location', entry.location || 'No location recorded');
