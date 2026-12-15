@@ -1,99 +1,172 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Student dashboard for managing personal logbook submissions in Smart Logbook.">
-    <title>My Logbook Workspace | Smart Logbook</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Student personal logbook workspace in Smart Logbook.">
+  <title>My Workspace | Smart Logbook</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body { margin:0; background:#f6fbf8; color:#18312a; font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif; }
+    .sd-shell { min-height:100vh; display:grid; grid-template-columns: 280px 1fr; }
+    .sd-side { background:linear-gradient(180deg,#163a30 0%, #215443 100%); color:#e8f5f1; padding:28px 20px; display:flex; flex-direction:column; justify-content:space-between; }
+    .sd-brand { display:flex; gap:12px; align-items:center; margin-bottom:28px; }
+    .sd-brand-badge { width:44px; height:44px; border-radius:14px; background:#dff7ea; color:#1f5a45; display:grid; place-items:center; font-size:1.1rem; }
+    .sd-brand h2 { margin:0; font-size:1.1rem; color:#fff; }
+    .sd-brand p { margin:3px 0 0; font-size:.8rem; color:#b9d8cc; }
+    .sd-nav { display:flex; flex-direction:column; gap:8px; }
+    .sd-nav a { color:#d8ece5; text-decoration:none; padding:12px 14px; border-radius:12px; display:flex; gap:12px; align-items:center; font-weight:600; }
+    .sd-nav a:hover { background:rgba(255,255,255,.08); }
+    .sd-nav a.active { background:#ecfdf5; color:#1d5c47; }
+    .sd-side-footer { margin-top:24px; border-top:1px solid rgba(255,255,255,.14); padding-top:18px; }
+    .sd-user { display:flex; gap:12px; align-items:center; margin-bottom:14px; }
+    .sd-avatar, .avatar { width:42px; height:42px; border-radius:50%; background:#bfead6; color:#1d5c47; display:grid; place-items:center; font-weight:800; }
+    .sd-user .name { display:block; font-weight:700; color:#fff; }
+    .sd-user .role { display:block; font-size:.8rem; color:#b9d8cc; text-transform:capitalize; }
+    .sd-logout { color:#ffd7d7; text-decoration:none; font-weight:700; display:inline-flex; gap:10px; align-items:center; padding:10px 0; }
+    .sd-main { padding:28px; }
+    .sd-top { display:flex; justify-content:space-between; gap:20px; align-items:flex-start; margin-bottom:22px; flex-wrap:wrap; }
+    .sd-eyebrow { margin:0 0 6px; font-size:.78rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:#3f8a6f; }
+    .sd-top h1 { margin:0; font-size:2rem; color:#163a30; }
+    .sd-top p { margin:8px 0 0; color:#56756a; max-width:720px; }
+    .sd-cta { background:#1f7a5a; color:#fff; text-decoration:none; padding:13px 18px; border-radius:14px; font-weight:700; display:inline-flex; gap:10px; align-items:center; box-shadow:0 10px 24px rgba(31,122,90,.18); }
+    .sd-hero { background:linear-gradient(135deg,#e9f8f1 0%, #fffaf0 100%); border:1px solid #d8eadf; border-radius:24px; padding:24px; display:grid; grid-template-columns: 1.5fr 1fr; gap:20px; margin-bottom:22px; }
+    .sd-hero h2 { margin:0 0 8px; font-size:1.45rem; color:#17382f; }
+    .sd-hero p { margin:0; color:#5b746a; line-height:1.6; }
+    .sd-hero-card { background:#fff; border:1px solid #e6efe9; border-radius:18px; padding:18px; }
+    .sd-hero-card .label { font-size:.78rem; font-weight:800; color:#6b857b; text-transform:uppercase; letter-spacing:.08em; }
+    .sd-hero-card .big { font-size:1.5rem; font-weight:800; color:#1d5c47; margin:8px 0 4px; }
+    .sd-stats { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:16px; margin-bottom:22px; }
+    .sd-stat { background:#fff; border:1px solid #e3ece8; border-radius:18px; padding:18px; box-shadow:0 4px 14px rgba(22,58,48,.04); }
+    .sd-stat .icon { width:42px; height:42px; border-radius:12px; display:grid; place-items:center; margin-bottom:12px; font-size:1rem; }
+    .sd-stat .value { font-size:1.8rem; font-weight:800; color:#17382f; }
+    .sd-stat .label { color:#688278; font-size:.92rem; margin-top:4px; }
+    .i-blue{background:#e8f1ff;color:#2f6fdf;} .i-amber{background:#fff4db;color:#c98a11;} .i-green{background:#e8f8ef;color:#249062;} .i-rose{background:#fdebec;color:#d85b63;}
+    .sd-grid { display:grid; grid-template-columns: 1.1fr .9fr; gap:20px; margin-bottom:20px; }
+    .sd-panel { background:#fff; border:1px solid #e3ece8; border-radius:20px; padding:20px; box-shadow:0 4px 14px rgba(22,58,48,.04); }
+    .sd-panel h3 { margin:0; color:#17382f; font-size:1.05rem; }
+    .sd-panel .sub { margin:6px 0 0; color:#6a847a; font-size:.92rem; }
+    .sd-panel-head { display:flex; justify-content:space-between; gap:12px; align-items:flex-start; margin-bottom:16px; }
+    .sd-list { list-style:none; padding:0; margin:0; display:flex; flex-direction:column; gap:12px; }
+    .sd-list li { padding:14px; border:1px solid #edf2ef; border-radius:14px; background:#fbfefd; }
+    .sd-meta { display:flex; justify-content:space-between; gap:10px; align-items:center; margin-bottom:8px; }
+    .sd-date { font-weight:700; color:#29453d; font-size:.9rem; }
+    .sd-pill { display:inline-flex; padding:5px 10px; border-radius:999px; font-size:.75rem; font-weight:800; }
+    .sd-pill.pending { background:#fff4d8; color:#b77900; }
+    .sd-pill.approved { background:#def6e9; color:#1f8a5f; }
+    .sd-pill.rejected { background:#fde7e9; color:#d0545d; }
+    .sd-text { margin:0; color:#5e746b; line-height:1.55; font-size:.92rem; }
+    .sd-feedback { margin:10px 0 0; color:#6a4a4d; background:#fff7f7; border-radius:10px; padding:10px 12px; font-size:.88rem; }
+    .sd-progress-row { margin-bottom:14px; }
+    .sd-progress-label { display:flex; justify-content:space-between; font-size:.9rem; color:#49655b; margin-bottom:6px; }
+    .sd-track { height:10px; background:#edf3f0; border-radius:999px; overflow:hidden; }
+    .sd-fill { height:100%; border-radius:999px; }
+    .sd-fill.green{background:#2aa26e;} .sd-fill.amber{background:#f0b429;} .sd-fill.rose{background:#e36a73;}
+    .sd-note { margin-top:18px; padding-top:16px; border-top:1px solid #edf2ef; color:#5e746b; font-size:.92rem; display:grid; gap:8px; }
+    .sd-table-wrap { overflow:auto; }
+    .sd-table { width:100%; border-collapse:collapse; }
+    .sd-table th, .sd-table td { padding:13px 10px; border-bottom:1px solid #edf2ef; text-align:left; vertical-align:top; font-size:.92rem; }
+    .sd-table th { color:#6a847a; font-size:.78rem; text-transform:uppercase; letter-spacing:.06em; }
+    .sd-empty { padding:24px; text-align:center; color:#6a847a; background:#fbfefd; border:1px dashed #dbe8e2; border-radius:14px; }
+    .sd-mobile-bar { display:none; margin-bottom:16px; gap:8px; flex-wrap:wrap; }
+    .sd-mobile-bar a { text-decoration:none; padding:10px 12px; border-radius:10px; background:#fff; border:1px solid #dce9e3; color:#245746; font-weight:700; font-size:.88rem; }
+    @media (max-width: 1100px) { .sd-stats { grid-template-columns: repeat(2, minmax(0,1fr)); } .sd-grid, .sd-hero { grid-template-columns: 1fr; } }
+    @media (max-width: 860px) { .sd-shell { grid-template-columns: 1fr; } .sd-side { padding:20px; } .sd-main { padding:20px; } .sd-mobile-bar{display:flex;} }
+    @media (max-width: 640px) { .sd-stats { grid-template-columns: 1fr; } .sd-top h1{font-size:1.7rem;} }
+  </style>
 </head>
 <body>
-    <div class="dashboard-container">
-        <aside class="sidebar">
-            <div class="logo">
-                <h2><i class="fa-solid fa-graduation-cap" aria-hidden="true"></i> Smart Logbook</h2>
-                <p class="sidebar-role">Student Workspace</p>
-            </div>
-            <nav class="nav-menu" aria-label="Student navigation">
-                <a href="student_dashboard.html" class="nav-item active" aria-current="page"><i class="fa-solid fa-house" aria-hidden="true"></i> My Workspace</a>
-                <a href="my_logbooks.html" class="nav-item"><i class="fa-solid fa-book-open" aria-hidden="true"></i> My Logbooks</a>
-                <a href="add_logbook_page.html" class="nav-item"><i class="fa-solid fa-plus-circle" aria-hidden="true"></i> Add Logbook</a>
-                <a href="my_status.html" class="nav-item"><i class="fa-solid fa-signal" aria-hidden="true"></i> My Status</a>
-                <a href="student_report.html" class="nav-item"><i class="fa-solid fa-file-lines" aria-hidden="true"></i> My Report</a>
-            </nav>
-            <div class="sidebar-footer">
-                <a href="#" id="logoutBtn" class="nav-item logout"><i class="fa-solid fa-right-from-bracket" aria-hidden="true"></i> Logout</a>
-            </div>
-        </aside>
+  <div class="sd-shell">
+    <aside class="sd-side">
+      <div>
+        <div class="sd-brand">
+          <div class="sd-brand-badge"><i class="fa-solid fa-book-open"></i></div>
+          <div>
+            <h2>Smart Logbook</h2>
+            <p>Student Workspace</p>
+          </div>
+        </div>
+        <nav class="sd-nav" aria-label="Student navigation">
+          <a href="student_dashboard.html" class="active" aria-current="page"><i class="fa-solid fa-house"></i> My Workspace</a>
+          <a href="my_logbooks.html"><i class="fa-solid fa-book"></i> My Logbooks</a>
+          <a href="add_logbook_page.html"><i class="fa-solid fa-circle-plus"></i> Add Logbook</a>
+          <a href="my_status.html"><i class="fa-solid fa-list-check"></i> My Status</a>
+          <a href="student_report.html"><i class="fa-solid fa-chart-line"></i> My Report</a>
+        </nav>
+      </div>
+      <div class="sd-side-footer">
+        <div class="sd-user">
+          <div class="sd-avatar avatar" data-user-avatar>ST</div>
+          <div>
+            <span class="name user-name" data-user-name>Student</span>
+            <span class="role" data-user-role>student</span>
+          </div>
+        </div>
+        <a href="#" id="logoutBtn" class="sd-logout"><i class="fa-solid fa-right-from-bracket"></i> Logout</a>
+      </div>
+    </aside>
 
-        <main class="main-content">
-            <header class="top-header">
-                <div>
-                    <p class="eyebrow">Student dashboard</p>
-                    <h1>My Logbook Workspace</h1>
-                    <p>Manage your own practical training entries, track feedback, and keep your submissions on track.</p>
-                </div>
-                <div class="user-profile">
-                    <div class="user-meta">
-                        <span class="user-name" data-user-name>Student</span>
-                        <span class="user-role" data-user-role>student</span>
-                    </div>
-                    <div class="avatar" data-user-avatar aria-hidden="true">ST</div>
-                </div>
-            </header>
+    <main class="sd-main">
+      <div class="sd-mobile-bar" aria-label="Mobile navigation">
+        <a href="my_logbooks.html">My Logbooks</a>
+        <a href="add_logbook_page.html">Add Logbook</a>
+        <a href="my_status.html">My Status</a>
+        <a href="student_report.html">My Report</a>
+      </div>
 
-            <section class="content-body">
-                <div class="welcome-banner">
-                    <div>
-                        <h2 id="student-greeting">Welcome back</h2>
-                        <p id="student-focus-text">Record today&apos;s work and follow up on supervisor feedback from one place.</p>
-                    </div>
-                    <a class="btn-primary" href="add_logbook_page.html"><i class="fa-solid fa-plus" aria-hidden="true"></i> Add new logbook</a>
-                </div>
+      <header class="sd-top">
+        <div>
+          <p class="sd-eyebrow">Student personal workspace</p>
+          <h1 id="student-greeting">Welcome back</h1>
+          <p id="student-focus-text">Record your practical work, track supervisor feedback, and keep your logbook progress in one place.</p>
+        </div>
+        <a class="sd-cta" href="add_logbook_page.html"><i class="fa-solid fa-pen-to-square"></i> Record today's activity</a>
+      </header>
 
-                <div class="section-block">
-                    <div class="section-head">
-                        <div>
-                            <h2>My submission summary</h2>
-                            <p>Personal metrics for the logbooks you have submitted.</p>
-                        </div>
-                    </div>
-                    <div id="student-stats" class="stats-cards" aria-live="polite">
-                        <div class="card loading-block">Loading your stats…</div>
-                    </div>
-                </div>
+      <section class="sd-hero">
+        <div>
+          <h2>Your logbook journey</h2>
+          <p>This workspace is built around <strong>your own submissions</strong>. Use it to add daily entries, respond to supervisor feedback, and monitor what has been approved or still needs attention.</p>
+        </div>
+        <div class="sd-hero-card">
+          <div class="label">What to do next</div>
+          <div class="big">Submit. Review feedback. Improve.</div>
+          <p class="sd-text">Only your own logbooks and reports are shown here.</p>
+        </div>
+      </section>
 
-                <div class="dashboard-grid">
-                    <div class="panel" id="student-action-panel" aria-live="polite">
-                        <div class="panel-header">
-                            <div>
-                                <h3><i class="fa-solid fa-triangle-exclamation text-amber" aria-hidden="true"></i> Needs your attention</h3>
-                                <p class="panel-sub">Rejected entries with supervisor feedback that you may need to act on.</p>
-                            </div>
-                        </div>
-                        <div class="loading-block">Loading feedback…</div>
-                    </div>
+      <section>
+        <div class="sd-panel-head" style="margin-bottom:12px;">
+          <div>
+            <h3 style="margin:0;color:#17382f;">My submission summary</h3>
+            <p class="sub" style="margin:6px 0 0;color:#6a847a;">Live counts from your own logbook records.</p>
+          </div>
+        </div>
+        <div id="student-stats" class="sd-stats" aria-live="polite">
+          <div class="sd-stat"><div class="label">Loading your stats…</div></div>
+        </div>
+      </section>
 
-                    <div class="panel" id="student-progress-panel" aria-live="polite">
-                        <div class="panel-header">
-                            <div>
-                                <h3><i class="fa-solid fa-chart-simple text-blue" aria-hidden="true"></i> My progress</h3>
-                                <p class="panel-sub">A quick view of your submission outcome.</p>
-                            </div>
-                        </div>
-                        <div class="loading-block">Loading progress…</div>
-                    </div>
-                </div>
+      <section class="sd-grid">
+        <div class="sd-panel" id="student-action-panel" aria-live="polite">
+          <div class="sd-panel-head"><div><h3>Needs your attention</h3><p class="sub">Supervisor feedback on entries that need revision.</p></div></div>
+          <div class="sd-empty">Loading feedback…</div>
+        </div>
 
-                <div id="student-recent" style="margin-top: 24px;" aria-live="polite">
-                    <div class="panel"><div class="loading-block">Loading recent logbooks…</div></div>
-                </div>
-            </section>
-        </main>
-    </div>
+        <div class="sd-panel" id="student-progress-panel" aria-live="polite">
+          <div class="sd-panel-head"><div><h3>My progress</h3><p class="sub">How your submissions are moving through review.</p></div></div>
+          <div class="sd-empty">Loading progress…</div>
+        </div>
+      </section>
 
-    <noscript><p class="noscript-note">JavaScript is required to load dashboard data.</p></noscript>
-    <script type="module" src="./student_dashboard.js"></script>
+      <section id="student-recent" aria-live="polite">
+        <div class="sd-panel"><div class="sd-empty">Loading recent logbooks…</div></div>
+      </section>
+    </main>
+  </div>
+
+  <noscript><p style="padding:16px">JavaScript is required to load dashboard data.</p></noscript>
+  <script type="module" src="./student_dashboard.js"></script>
 </body>
 </html>

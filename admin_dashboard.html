@@ -3,275 +3,261 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Admin dashboard for managing user accounts and system access in Smart Logbook.">
-    <title>User & System Management | Smart Logbook</title>
+    <meta name="description" content="Admin control center for Smart Logbook.">
+    <title>Admin Control Center | Smart Logbook</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+      body { background:#eef3f7; }
+      .ad-shell{min-height:100vh;display:grid;grid-template-columns:280px 1fr;}
+      .ad-side{background:#0f2438;color:#d7e6f5;display:flex;flex-direction:column;justify-content:space-between;padding:22px 16px;}
+      .ad-brand{display:flex;gap:12px;align-items:center;padding:8px 8px 20px;border-bottom:1px solid rgba(255,255,255,.1);margin-bottom:18px;}
+      .ad-brand .logo{width:44px;height:44px;border-radius:14px;background:#1f8fb0;display:grid;place-items:center;color:white;}
+      .ad-brand h1{margin:0;color:#fff;font-size:1.1rem;font-weight:800;}
+      .ad-brand p{margin:4px 0 0;color:#9bb4c8;font-size:.8rem;}
+      .ad-nav .nav-btn{width:100%;display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:12px;color:#c6d8e8;font-weight:600;margin-bottom:6px;text-align:left;}
+      .ad-nav .nav-btn:hover{background:rgba(255,255,255,.07);color:#fff;}
+      .ad-nav .nav-btn.active{background:#1f8fb0;color:#fff;}
+      .ad-main{min-width:0;}
+      .ad-top{background:#fff;border-bottom:1px solid #dbe5ee;padding:20px 28px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;}
+      .ad-kicker{font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:#1e7f9d;}
+      .ad-title{margin:5px 0 0;font-size:1.8rem;font-weight:800;color:#13283b;}
+      .ad-sub{margin:6px 0 0;color:#62798c;font-size:.92rem;}
+      .ad-user{display:flex;align-items:center;gap:12px;}
+      .ad-avatar{width:42px;height:42px;border-radius:12px;background:#dff3f8;color:#15708d;display:grid;place-items:center;font-weight:800;}
+      .ad-content{padding:24px 28px;}
+      .ad-hero{background:linear-gradient(135deg,#12314a 0%, #1d5d7a 100%);color:#eef8fc;border-radius:22px;padding:24px;margin-bottom:20px;display:flex;justify-content:space-between;gap:16px;align-items:end;flex-wrap:wrap;}
+      .ad-hero h2{margin:0;font-size:1.4rem;font-weight:800;}
+      .ad-hero p{margin:8px 0 0;color:#cfe3ee;max-width:760px;}
+      .ad-pill{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.16);padding:10px 14px;border-radius:12px;font-size:.85rem;}
+      .ad-card{background:#fff;border:1px solid #dbe5ee;border-radius:18px;box-shadow:0 6px 18px rgba(19,40,59,.04);}
+      @media (max-width: 980px){.ad-shell{grid-template-columns:1fr;}.ad-content,.ad-top{padding:20px;}}
+    </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans antialiased">
-    <div class="flex min-h-screen">
-        <aside class="w-72 bg-slate-950 text-slate-300 flex flex-col justify-between hidden md:flex shrink-0 border-r border-slate-800">
-            <div>
-                <div class="h-16 flex items-center px-6 border-b border-slate-800 bg-slate-950">
-                    <i data-lucide="shield-check" class="text-cyan-400 mr-2 w-6 h-6"></i>
-                    <span class="text-lg font-bold text-white tracking-wider">Admin Console</span>
-                </div>
-                <div class="px-6 pt-5 pb-2">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">User &amp; system management</p>
-                </div>
-                <nav class="p-4 space-y-1">
-                    <button data-tab="dashboard" class="nav-btn w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors bg-cyan-600 text-white">
-                        <i data-lucide="layout-dashboard" class="mr-3 w-5 h-5"></i> Overview
-                    </button>
-                    <button data-tab="users" class="nav-btn w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white text-slate-400">
-                        <i data-lucide="users" class="mr-3 w-5 h-5"></i> All Users
-                    </button>
-                    <button data-tab="students" class="nav-btn w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white text-slate-400">
-                        <i data-lucide="graduation-cap" class="mr-3 w-5 h-5"></i> Students
-                    </button>
-                    <button data-tab="supervisors" class="nav-btn w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white text-slate-400">
-                        <i data-lucide="user-check" class="mr-3 w-5 h-5"></i> Supervisors
-                    </button>
-                    <button data-tab="system" class="nav-btn w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white text-slate-400">
-                        <i data-lucide="database" class="mr-3 w-5 h-5"></i> System Data
-                    </button>
-                    <button data-tab="allocations" class="nav-btn w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white text-slate-400">
-                        <i data-lucide="link" class="mr-3 w-5 h-5"></i> Allocations
-                    </button>
-                    <button data-tab="announcements" class="nav-btn w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium transition-colors hover:bg-slate-800 hover:text-white text-slate-400">
-                        <i data-lucide="megaphone" class="mr-3 w-5 h-5"></i> Announcements
-                    </button>
-                </nav>
-            </div>
-            <div class="p-4 border-t border-slate-800">
-                <div class="px-4 py-3 mb-2 rounded-lg bg-slate-900/70 border border-slate-800">
-                    <p class="text-xs text-slate-400">Signed in as</p>
-                    <p class="text-sm font-medium text-white truncate" data-user-name>Administrator</p>
-                </div>
-                <button id="logoutBtn" class="w-full flex items-center px-4 py-2.5 rounded-lg text-sm font-medium text-rose-400 hover:bg-rose-950/30 hover:text-rose-300 transition-colors">
-                    <i data-lucide="log-out" class="mr-3 w-5 h-5"></i> Logout
-                </button>
-            </div>
-        </aside>
-
-        <div class="flex-1 flex flex-col min-w-0">
-            <header class="h-16 bg-white border-b border-slate-200 flex items-center justify-between px-6 shrink-0">
-                <div>
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-cyan-700">Administrator</p>
-                    <h1 id="page-title" class="text-xl font-semibold text-slate-800">Overview</h1>
-                </div>
-                <div class="flex items-center space-x-3">
-                    <div class="text-right hidden sm:block">
-                        <p class="text-sm font-medium text-slate-700" data-user-name>Administrator</p>
-                        <p class="text-xs text-slate-500">User &amp; system management</p>
-                    </div>
-                    <div class="w-9 h-9 rounded-full bg-cyan-600 flex items-center justify-center text-white font-semibold text-sm" data-user-avatar>AD</div>
-                </div>
-            </header>
-
-            <main class="flex-1 overflow-y-auto p-6">
-                <!-- OVERVIEW -->
-                <section data-panel="dashboard" class="space-y-6">
-                    <div class="bg-gradient-to-r from-cyan-50 to-white border border-cyan-100 rounded-xl p-5">
-                        <h2 class="text-lg font-semibold text-slate-900">User &amp; system management</h2>
-                        <p class="text-sm text-slate-600 mt-1">Manage account access across the platform. This dashboard focuses on users, roles, and system data inventory.</p>
-                    </div>
-
-                    <div id="admin-stats" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-slate-500">Loading system stats…</div>
-                    </div>
-
-                    <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                        <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-                                <div>
-                                    <h2 class="text-lg font-semibold text-slate-800">Recently registered users</h2>
-                                    <p class="text-sm text-slate-500">Newest accounts in the system for quick access review.</p>
-                                </div>
-                                <button class="text-sm font-medium text-cyan-700 hover:text-cyan-900" onclick="switchTab('users')">Manage all users</button>
-                            </div>
-                            <div class="overflow-x-auto">
-                                <table class="w-full text-left">
-                                    <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
-                                        <tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Role</th></tr>
-                                    </thead>
-                                    <tbody id="admin-recent-users-body" class="divide-y divide-slate-100 text-sm">
-                                        <tr><td class="p-4 text-slate-500" colspan="4">Loading users…</td></tr>
-                                    </tbody>
-                                </table>
-                            </div>
-                        </div>
-
-                        <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                            <div class="mb-4">
-                                <h2 class="text-lg font-semibold text-slate-800">Role distribution</h2>
-                                <p class="text-sm text-slate-500">How access is assigned across the system.</p>
-                            </div>
-                            <div id="admin-role-breakdown" class="space-y-4" aria-live="polite">
-                                <p class="text-sm text-slate-500">Loading role breakdown…</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ALL USERS -->
-                <section data-panel="users" class="hidden space-y-4">
-                    <div class="flex justify-between items-end gap-4 flex-wrap">
-                        <div>
-                            <h2 class="text-lg font-semibold text-slate-800">All users</h2>
-                            <p class="text-sm text-slate-500">Directory of every registered account. Use search and role filter to manage access visibility.</p>
-                        </div>
-                        <div class="flex items-center gap-3">
-                            <div class="text-sm text-slate-500">Showing <span id="admin-user-showing" class="font-semibold text-slate-700">0</span> of <span id="admin-user-count" class="font-semibold text-slate-700">0</span></div>
-                            <button id="export-users-btn" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
-                                <i data-lucide="download" class="w-4 h-4"></i> Export CSV
-                            </button>
-                        </div>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-4 flex flex-col sm:flex-row gap-3">
-                        <label class="flex-1">
-                            <span class="sr-only">Search users</span>
-                            <div class="relative">
-                                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
-                                <input id="user-search" type="search" placeholder="Search by name, email, or reg no..." class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
-                            </div>
-                        </label>
-                        <label>
-                            <span class="sr-only">Filter by role</span>
-                            <select id="user-role-filter" class="w-full sm:w-44 px-3 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
-                                <option value="all">All roles</option>
-                                <option value="student">Students</option>
-                                <option value="supervisor">Supervisors</option>
-                                <option value="admin">Admins</option>
-                            </select>
-                        </label>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left">
-                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
-                                    <tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Role</th></tr>
-                                </thead>
-                                <tbody id="users-table-body" class="divide-y divide-slate-100 text-sm">
-                                    <tr><td class="p-4 text-slate-500" colspan="4">Loading users…</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                    <p class="text-xs text-slate-500">Role changes are managed in Supabase profiles to keep access control secure.</p>
-                </section>
-
-                <!-- STUDENTS -->
-                <section data-panel="students" class="hidden space-y-4">
-                    <div class="flex justify-between items-end gap-4 flex-wrap">
-                        <div>
-                            <h2 class="text-lg font-semibold text-slate-800">Student accounts</h2>
-                            <p class="text-sm text-slate-500">Manage visibility of student accounts registered in the system.</p>
-                        </div>
-                        <div class="text-sm text-slate-500">Total students: <span id="admin-student-count" class="font-semibold text-slate-700">0</span></div>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left">
-                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
-                                    <tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Status</th></tr>
-                                </thead>
-                                <tbody id="students-table-body" class="divide-y divide-slate-100 text-sm">
-                                    <tr><td class="p-4 text-slate-500" colspan="4">Loading students…</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- SUPERVISORS -->
-                <section data-panel="supervisors" class="hidden space-y-4">
-                    <div class="flex justify-between items-end gap-4 flex-wrap">
-                        <div>
-                            <h2 class="text-lg font-semibold text-slate-800">Supervisor accounts</h2>
-                            <p class="text-sm text-slate-500">Manage visibility of supervisor accounts responsible for student reviews.</p>
-                        </div>
-                        <div class="text-sm text-slate-500">Total supervisors: <span id="admin-supervisor-count" class="font-semibold text-slate-700">0</span></div>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left">
-                                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
-                                    <tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Status</th></tr>
-                                </thead>
-                                <tbody id="supervisors-table-body" class="divide-y divide-slate-100 text-sm">
-                                    <tr><td class="p-4 text-slate-500" colspan="4">Loading supervisors…</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- SYSTEM DATA -->
-                <section data-panel="system" class="hidden space-y-4">
-                    <div>
-                        <h2 class="text-lg font-semibold text-slate-800">System data inventory</h2>
-                        <p class="text-sm text-slate-500">A high-level snapshot of records stored in the system. Use this for administration and capacity awareness.</p>
-                    </div>
-                    <div id="admin-system-stats" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
-                        <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-slate-500">Loading system data…</div>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                        <h3 class="font-semibold text-slate-800 mb-1">Administration notes</h3>
-                        <p class="text-sm text-slate-500 mb-4">This console is for account and system management. Logbook review and student feedback are handled by supervisors in their own dashboard.</p>
-                        <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                                <p class="font-medium text-slate-800 mb-1"><i data-lucide="shield" class="inline w-4 h-4 mr-1 text-cyan-700"></i>Access control</p>
-                                <p class="text-slate-600">User roles determine which dashboard and data a person can access. Roles are stored in Supabase profiles.</p>
-                            </div>
-                            <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
-                                <p class="font-medium text-slate-800 mb-1"><i data-lucide="database" class="inline w-4 h-4 mr-1 text-cyan-700"></i>Data ownership</p>
-                                <p class="text-slate-600">Students own their logbook entries. Supervisors review submissions. Admins manage accounts and system-level visibility.</p>
-                            </div>
-                        </div>
-                    </div>
-                </section>
-
-                <!-- ALLOCATIONS -->
-                <section data-panel="allocations" class="hidden space-y-4">
-                    <div>
-                        <h2 class="text-lg font-semibold text-slate-800">Student-Supervisor Allocations</h2>
-                        <p class="text-sm text-slate-500">Assign students to supervisors. Requires allocation migrations to be applied in Supabase.</p>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-4">
-                        <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-                            <label class="block"><span class="text-sm font-medium text-slate-700">Student</span><select id="alloc-student" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm"></select></label>
-                            <label class="block"><span class="text-sm font-medium text-slate-700">Supervisor</span><select id="alloc-supervisor" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm"></select></label>
-                            <label class="block"><span class="text-sm font-medium text-slate-700">Notes (optional)</span><input id="alloc-notes" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" placeholder="Placement/department note"></label>
-                        </div>
-                        <div class="flex items-center gap-3"><button id="alloc-save-btn" class="px-4 py-2.5 rounded-lg bg-cyan-600 text-white text-sm font-medium hover:bg-cyan-700">Save allocation</button><span id="alloc-status" class="text-sm text-slate-500"></span></div>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 overflow-hidden shadow-sm">
-                        <div class="px-6 py-4 border-b border-slate-200"><h3 class="font-semibold text-slate-800">Current allocations</h3></div>
-                        <div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider"><tr><th class="p-4">Student</th><th class="p-4">Supervisor</th><th class="p-4">Assigned</th><th class="p-4">Status</th><th class="p-4">Action</th></tr></thead><tbody id="allocations-body" class="divide-y divide-slate-100 text-sm"><tr><td class="p-4 text-slate-500" colspan="5">Loading allocations…</td></tr></tbody></table></div>
-                    </div>
-                </section>
-
-                <!-- ANNOUNCEMENTS -->
-                <section data-panel="announcements" class="hidden space-y-4">
-                    <div>
-                        <h2 class="text-lg font-semibold text-slate-800">Announcements</h2>
-                        <p class="text-sm text-slate-500">Publish institutional announcements to students and/or supervisors (requires announcements migration).</p>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5 space-y-3">
-                        <label class="block"><span class="text-sm font-medium text-slate-700">Title</span><input id="ann-title" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" placeholder="Announcement title"></label>
-                        <label class="block"><span class="text-sm font-medium text-slate-700">Message</span><textarea id="ann-body" rows="4" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" placeholder="Write announcement..."></textarea></label>
-                        <label class="block"><span class="text-sm font-medium text-slate-700">Target</span><select id="ann-target" class="mt-1 w-full md:w-64 px-3 py-2.5 rounded-lg border border-slate-300 text-sm"><option value="">All users</option><option value="student">Students</option><option value="supervisor">Supervisors</option></select></label>
-                        <div class="flex items-center gap-3"><button id="ann-save-btn" class="px-4 py-2.5 rounded-lg bg-cyan-600 text-white text-sm font-medium hover:bg-cyan-700">Publish announcement</button><span id="ann-status" class="text-sm text-slate-500"></span></div>
-                    </div>
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-5">
-                        <h3 class="font-semibold text-slate-800 mb-3">Published announcements</h3>
-                        <div id="ann-list" class="space-y-3 text-sm text-slate-600">Loading announcements…</div>
-                    </div>
-                </section>
-            </main>
+<body class="text-slate-800 font-sans antialiased">
+  <div class="ad-shell">
+    <aside class="ad-side">
+      <div>
+        <div class="ad-brand">
+          <div class="logo"><i data-lucide="shield-check" class="w-6 h-6"></i></div>
+          <div>
+            <h1>Admin Console</h1>
+            <p>Control & oversight</p>
+          </div>
         </div>
+        <div class="px-2 pb-3 text-[11px] font-bold tracking-[0.18em] uppercase text-slate-400">Institution management</div>
+        <nav class="ad-nav">
+          <button data-tab="dashboard" class="nav-btn active"><i data-lucide="layout-dashboard" class="w-5 h-5"></i> Overview</button>
+          <button data-tab="users" class="nav-btn"><i data-lucide="users" class="w-5 h-5"></i> All Users</button>
+          <button data-tab="students" class="nav-btn"><i data-lucide="graduation-cap" class="w-5 h-5"></i> Students</button>
+          <button data-tab="supervisors" class="nav-btn"><i data-lucide="user-check" class="w-5 h-5"></i> Supervisors</button>
+          <button data-tab="allocations" class="nav-btn"><i data-lucide="link" class="w-5 h-5"></i> Allocations</button>
+          <button data-tab="announcements" class="nav-btn"><i data-lucide="megaphone" class="w-5 h-5"></i> Announcements</button>
+          <button data-tab="system" class="nav-btn"><i data-lucide="database" class="w-5 h-5"></i> System Data</button>
+        </nav>
+      </div>
+      <div style="border-top:1px solid rgba(255,255,255,.1); padding-top:16px;">
+        <div style="padding:12px 10px; margin-bottom:10px; background:rgba(255,255,255,.05); border-radius:12px;">
+          <p style="margin:0;font-size:12px;color:#9bb4c8;">Signed in as</p>
+          <p style="margin:4px 0 0;font-weight:700;color:#fff;" data-user-name>Administrator</p>
+        </div>
+        <button id="logoutBtn" class="nav-btn" style="color:#ffb8b8;"><i data-lucide="log-out" class="w-5 h-5"></i> Logout</button>
+      </div>
+    </aside>
+
+    <div class="ad-main">
+      <header class="ad-top">
+        <div>
+          <div class="ad-kicker">Administrator</div>
+          <h2 id="page-title" class="ad-title">Overview</h2>
+          <p class="ad-sub">Manage accounts, assignments, announcements, and system visibility.</p>
+        </div>
+        <div class="ad-user">
+          <div style="text-align:right;">
+            <p style="margin:0;font-weight:700;color:#13283b;" data-user-name>Administrator</p>
+            <p style="margin:4px 0 0;font-size:12px;color:#6a8092;">Control center</p>
+          </div>
+          <div class="ad-avatar" data-user-avatar>AD</div>
+        </div>
+      </header>
+
+      <main class="ad-content">
+        <section data-panel="dashboard" class="space-y-6">
+          <div class="ad-hero">
+            <div>
+              <h2>Institution control center</h2>
+              <p>This dashboard is for administration: user oversight, student-supervisor allocation, announcements, and system records. Student submission/review work happens in their own role dashboards.</p>
+            </div>
+            <div class="ad-pill"><strong>Admin focus:</strong> access, assignment, oversight</div>
+          </div>
+
+          <div id="admin-stats" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="ad-card p-6 text-slate-500">Loading system stats…</div>
+          </div>
+
+          <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+            <div class="xl:col-span-2 ad-card overflow-hidden">
+              <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
+                <div>
+                  <h3 class="text-lg font-semibold text-slate-800">Recently registered users</h3>
+                  <p class="text-sm text-slate-500">Newest accounts for quick access review.</p>
+                </div>
+                <button class="text-sm font-medium text-cyan-700 hover:text-cyan-900" onclick="switchTab('users')">Manage all users</button>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left">
+                  <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
+                    <tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Role</th></tr>
+                  </thead>
+                  <tbody id="admin-recent-users-body" class="divide-y divide-slate-100 text-sm">
+                    <tr><td class="p-4 text-slate-500" colspan="4">Loading users…</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div class="ad-card p-6">
+              <div class="mb-4">
+                <h3 class="text-lg font-semibold text-slate-800">Role distribution</h3>
+                <p class="text-sm text-slate-500">How access is assigned across the system.</p>
+              </div>
+              <div id="admin-role-breakdown" class="space-y-4" aria-live="polite">
+                <p class="text-sm text-slate-500">Loading role breakdown…</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <section data-panel="users" class="hidden space-y-4">
+          <div class="flex justify-between items-end gap-4 flex-wrap">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-800">All users</h2>
+              <p class="text-sm text-slate-500">Directory of every registered account. Search and filter for account management.</p>
+            </div>
+            <div class="flex items-center gap-3">
+              <div class="text-sm text-slate-500">Showing <span id="admin-user-showing" class="font-semibold text-slate-700">0</span> of <span id="admin-user-count" class="font-semibold text-slate-700">0</span></div>
+              <button id="export-users-btn" type="button" class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-slate-300 bg-white text-sm font-medium text-slate-700 hover:bg-slate-50">
+                <i data-lucide="download" class="w-4 h-4"></i> Export CSV
+              </button>
+            </div>
+          </div>
+          <div class="ad-card p-4 flex flex-col sm:flex-row gap-3">
+            <label class="flex-1">
+              <span class="sr-only">Search users</span>
+              <div class="relative">
+                <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                <input id="user-search" type="search" placeholder="Search by name, email, or reg no..." class="w-full pl-9 pr-3 py-2.5 rounded-lg border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-cyan-500 focus:border-cyan-500">
+              </div>
+            </label>
+            <label>
+              <span class="sr-only">Filter by role</span>
+              <select id="user-role-filter" class="w-full sm:w-44 px-3 py-2.5 rounded-lg border border-slate-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-cyan-500">
+                <option value="all">All roles</option>
+                <option value="student">Students</option>
+                <option value="supervisor">Supervisors</option>
+                <option value="admin">Admins</option>
+              </select>
+            </label>
+          </div>
+          <div class="ad-card overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left">
+                <thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider">
+                  <tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Role</th></tr>
+                </thead>
+                <tbody id="users-table-body" class="divide-y divide-slate-100 text-sm">
+                  <tr><td class="p-4 text-slate-500" colspan="4">Loading users…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+          <p class="text-xs text-slate-500">Role changes are managed in Supabase profiles to keep access control secure.</p>
+        </section>
+
+        <section data-panel="students" class="hidden space-y-4">
+          <div class="flex justify-between items-end gap-4 flex-wrap">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-800">Student accounts</h2>
+              <p class="text-sm text-slate-500">Registered student accounts in the system.</p>
+            </div>
+            <div class="text-sm text-slate-500">Total students: <span id="admin-student-count" class="font-semibold text-slate-700">0</span></div>
+          </div>
+          <div class="ad-card overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider"><tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Status</th></tr></thead><tbody id="students-table-body" class="divide-y divide-slate-100 text-sm"><tr><td class="p-4 text-slate-500" colspan="4">Loading students…</td></tr></tbody></table></div></div>
+        </section>
+
+        <section data-panel="supervisors" class="hidden space-y-4">
+          <div class="flex justify-between items-end gap-4 flex-wrap">
+            <div>
+              <h2 class="text-lg font-semibold text-slate-800">Supervisor accounts</h2>
+              <p class="text-sm text-slate-500">Registered supervisor accounts responsible for reviews.</p>
+            </div>
+            <div class="text-sm text-slate-500">Total supervisors: <span id="admin-supervisor-count" class="font-semibold text-slate-700">0</span></div>
+          </div>
+          <div class="ad-card overflow-hidden"><div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider"><tr><th class="p-4 font-medium">Name</th><th class="p-4 font-medium">Email</th><th class="p-4 font-medium">Reg. No</th><th class="p-4 font-medium">Status</th></tr></thead><tbody id="supervisors-table-body" class="divide-y divide-slate-100 text-sm"><tr><td class="p-4 text-slate-500" colspan="4">Loading supervisors…</td></tr></tbody></table></div></div>
+        </section>
+
+        <section data-panel="allocations" class="hidden space-y-4">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-800">Student-Supervisor Allocations</h2>
+            <p class="text-sm text-slate-500">Assign students to supervisors. Requires allocation migrations to be applied in Supabase.</p>
+          </div>
+          <div class="ad-card p-5 space-y-4">
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+              <label class="block"><span class="text-sm font-medium text-slate-700">Student</span><select id="alloc-student" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm"></select></label>
+              <label class="block"><span class="text-sm font-medium text-slate-700">Supervisor</span><select id="alloc-supervisor" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm"></select></label>
+              <label class="block"><span class="text-sm font-medium text-slate-700">Notes (optional)</span><input id="alloc-notes" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" placeholder="Placement/department note"></label>
+            </div>
+            <div class="flex items-center gap-3"><button id="alloc-save-btn" class="px-4 py-2.5 rounded-lg bg-cyan-700 text-white text-sm font-medium hover:bg-cyan-800">Save allocation</button><span id="alloc-status" class="text-sm text-slate-500"></span></div>
+          </div>
+          <div class="ad-card overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200"><h3 class="font-semibold text-slate-800">Current allocations</h3></div>
+            <div class="overflow-x-auto"><table class="w-full text-left"><thead class="bg-slate-50 border-b border-slate-200 text-slate-500 text-xs uppercase tracking-wider"><tr><th class="p-4">Student</th><th class="p-4">Supervisor</th><th class="p-4">Assigned</th><th class="p-4">Status</th><th class="p-4">Action</th></tr></thead><tbody id="allocations-body" class="divide-y divide-slate-100 text-sm"><tr><td class="p-4 text-slate-500" colspan="5">Loading allocations…</td></tr></tbody></table></div>
+          </div>
+        </section>
+
+        <section data-panel="announcements" class="hidden space-y-4">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-800">Announcements</h2>
+            <p class="text-sm text-slate-500">Publish institutional announcements to students and/or supervisors (requires announcements migration).</p>
+          </div>
+          <div class="ad-card p-5 space-y-3">
+            <label class="block"><span class="text-sm font-medium text-slate-700">Title</span><input id="ann-title" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" placeholder="Announcement title"></label>
+            <label class="block"><span class="text-sm font-medium text-slate-700">Message</span><textarea id="ann-body" rows="4" class="mt-1 w-full px-3 py-2.5 rounded-lg border border-slate-300 text-sm" placeholder="Write announcement..."></textarea></label>
+            <label class="block"><span class="text-sm font-medium text-slate-700">Target</span><select id="ann-target" class="mt-1 w-full md:w-64 px-3 py-2.5 rounded-lg border border-slate-300 text-sm"><option value="">All users</option><option value="student">Students</option><option value="supervisor">Supervisors</option></select></label>
+            <div class="flex items-center gap-3"><button id="ann-save-btn" class="px-4 py-2.5 rounded-lg bg-cyan-700 text-white text-sm font-medium hover:bg-cyan-800">Publish announcement</button><span id="ann-status" class="text-sm text-slate-500"></span></div>
+          </div>
+          <div class="ad-card p-5">
+            <h3 class="font-semibold text-slate-800 mb-3">Published announcements</h3>
+            <div id="ann-list" class="space-y-3 text-sm text-slate-600">Loading announcements…</div>
+          </div>
+        </section>
+
+        <section data-panel="system" class="hidden space-y-4">
+          <div>
+            <h2 class="text-lg font-semibold text-slate-800">System data inventory</h2>
+            <p class="text-sm text-slate-500">A high-level snapshot of records stored in the system.</p>
+          </div>
+          <div id="admin-system-stats" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-6">
+            <div class="ad-card p-6 text-slate-500">Loading system data…</div>
+          </div>
+          <div class="ad-card p-6">
+            <h3 class="font-semibold text-slate-800 mb-1">Administration notes</h3>
+            <p class="text-sm text-slate-500 mb-4">This console is for account and system management. Logbook review and student feedback are handled by supervisors in their own dashboard.</p>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+              <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="font-medium text-slate-800 mb-1"><i data-lucide="shield" class="inline w-4 h-4 mr-1 text-cyan-700"></i>Access control</p>
+                <p class="text-slate-600">User roles determine which dashboard and data a person can access. Roles are stored in Supabase profiles.</p>
+              </div>
+              <div class="p-4 rounded-lg bg-slate-50 border border-slate-200">
+                <p class="font-medium text-slate-800 mb-1"><i data-lucide="database" class="inline w-4 h-4 mr-1 text-cyan-700"></i>Data ownership</p>
+                <p class="text-slate-600">Students own their logbook entries. Supervisors review submissions. Admins manage accounts and system-level visibility.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
     </div>
-    <script type="module" src="./admin.js"></script>
+  </div>
+  <script type="module" src="./admin.js"></script>
 </body>
 </html>

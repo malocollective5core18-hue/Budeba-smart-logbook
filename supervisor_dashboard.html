@@ -1,152 +1,164 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Supervisor dashboard for reviewing and evaluating student logbook submissions.">
-    <title>Review Workspace | Smart Logbook</title>
-    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Supervisor review workspace for Smart Logbook.">
+  <title>Supervisor Review Cockpit | Smart Logbook</title>
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    body { background:#f5f6f8; }
+    .sv-shell { min-height:100vh; display:flex; }
+    .sv-side { width:290px; background:#1f1a17; color:#e7ddd5; padding:24px 18px; display:flex; flex-direction:column; justify-content:space-between; }
+    .sv-brand { padding:6px 8px 22px; border-bottom:1px solid rgba(255,255,255,.08); margin-bottom:18px; }
+    .sv-brand .kicker { font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:#d8a15d; font-weight:800; }
+    .sv-brand h2 { margin:8px 0 0; font-size:1.35rem; color:#fff7ef; font-weight:800; }
+    .sv-brand p { margin:6px 0 0; color:#b9a89b; font-size:.9rem; }
+    .sv-nav a { display:flex; align-items:center; gap:12px; padding:12px 14px; border-radius:12px; color:#d8cdc2; text-decoration:none; margin-bottom:8px; font-weight:600; }
+    .sv-nav a:hover { background:rgba(255,255,255,.06); color:#fff; }
+    .sv-nav a.active { background:linear-gradient(90deg,#c97a2b,#a85d1b); color:#fff; box-shadow:0 10px 20px rgba(201,122,43,.22); }
+    .sv-badge { margin-left:auto; background:rgba(255,255,255,.14); padding:2px 8px; border-radius:999px; font-size:12px; }
+    .sv-main { flex:1; min-width:0; }
+    .sv-top { background:#fff; border-bottom:1px solid #e8e1db; padding:22px 28px; display:flex; justify-content:space-between; gap:16px; align-items:flex-start; flex-wrap:wrap; }
+    .sv-top .eyebrow { font-size:11px; font-weight:800; letter-spacing:.18em; text-transform:uppercase; color:#c06a1d; }
+    .sv-top h1 { margin:6px 0 0; font-size:2rem; color:#2a211c; font-weight:800; }
+    .sv-top p { margin:8px 0 0; color:#74675e; }
+    .sv-person { display:flex; align-items:center; gap:12px; }
+    .sv-avatar { width:44px; height:44px; border-radius:14px; background:#f3e2cf; color:#a65a17; display:grid; place-items:center; font-weight:800; }
+    .sv-content { padding:24px 28px; }
+    .sv-focus { background:#2a211c; color:#f7efe8; border-radius:20px; padding:22px; display:flex; justify-content:space-between; gap:16px; align-items:center; margin-bottom:20px; flex-wrap:wrap; }
+    .sv-focus h2 { margin:0 0 6px; font-size:1.2rem; }
+    .sv-focus p { margin:0; color:#d8cabc; }
+    .sv-focus a { background:#e39a4d; color:#2a1a10; text-decoration:none; padding:12px 16px; border-radius:12px; font-weight:800; }
+    .sv-stats { display:grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap:16px; margin-bottom:20px; }
+    .sv-stat { background:#fff; border:1px solid #eadfd6; border-radius:18px; padding:18px; }
+    .sv-stat .label { font-size:11px; text-transform:uppercase; letter-spacing:.12em; color:#8a7a70; font-weight:800; }
+    .sv-stat .value { margin-top:10px; font-size:2rem; font-weight:800; color:#2a211c; }
+    .sv-stat .meta { margin-top:6px; color:#7a6d64; font-size:.9rem; }
+    .sv-grid { display:grid; grid-template-columns: 1.7fr .9fr; gap:20px; margin-bottom:20px; }
+    .sv-panel { background:#fff; border:1px solid #eadfd6; border-radius:20px; overflow:hidden; }
+    .sv-panel-head { padding:18px 20px; border-bottom:1px solid #efe6de; display:flex; justify-content:space-between; gap:12px; align-items:flex-start; }
+    .sv-panel-head h2 { margin:0; font-size:1.05rem; color:#2a211c; font-weight:800; }
+    .sv-panel-head p { margin:5px 0 0; color:#7a6d64; font-size:.9rem; }
+    .sv-panel-head a { color:#c06a1d; font-weight:700; text-decoration:none; font-size:.9rem; }
+    .sv-table { width:100%; border-collapse:collapse; }
+    .sv-table th,.sv-table td { padding:14px 16px; border-bottom:1px solid #f1e9e2; text-align:left; font-size:.92rem; vertical-align:top; }
+    .sv-table th { background:#fcf8f5; color:#7a6d64; font-size:.75rem; text-transform:uppercase; letter-spacing:.08em; }
+    .sv-pill { display:inline-flex; padding:5px 10px; border-radius:999px; font-size:.75rem; font-weight:800; }
+    .sv-pill.pending { background:#fff1d8; color:#b86a00; } .sv-pill.approved { background:#e7f6ee; color:#1f8a5f; } .sv-pill.rejected { background:#fdebec; color:#d0525d; }
+    .sv-action { background:#c86f1e; color:#fff; text-decoration:none; padding:8px 12px; border-radius:10px; font-weight:700; font-size:.82rem; display:inline-flex; gap:8px; align-items:center; }
+    .sv-sidepad { padding:18px 20px; }
+    .sv-logout { color:#ffb8a8; text-decoration:none; font-weight:700; display:flex; gap:10px; align-items:center; padding:10px 8px; }
+    @media (max-width: 1100px){ .sv-stats{grid-template-columns:repeat(2,minmax(0,1fr));} .sv-grid{grid-template-columns:1fr;} }
+    @media (max-width: 860px){ .sv-shell{display:block;} .sv-side{width:auto;} .sv-content,.sv-top{padding:20px;} }
+    @media (max-width: 640px){ .sv-stats{grid-template-columns:1fr;} .sv-top h1{font-size:1.7rem;} }
+  </style>
 </head>
-<body class="bg-slate-100 font-sans antialiased min-h-screen text-slate-800">
-    <div class="flex min-h-screen">
-        <aside class="w-72 bg-slate-900 text-slate-300 flex-col justify-between hidden md:flex shrink-0">
-            <div>
-                <div class="h-16 flex items-center px-6 bg-slate-950 border-b border-slate-800">
-                    <span class="text-lg font-bold text-white tracking-wide">
-                        <i class="fa-solid fa-clipboard-check text-amber-400 mr-2" aria-hidden="true"></i>Supervisor Portal
-                    </span>
-                </div>
-                <div class="px-6 pt-5 pb-2">
-                    <p class="text-[11px] font-semibold uppercase tracking-[0.18em] text-slate-500">Review &amp; evaluation</p>
-                </div>
-                <nav class="px-4 space-y-2" aria-label="Supervisor navigation">
-                    <a href="supervisor_dashboard.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg bg-amber-500/15 text-amber-200 ring-1 ring-amber-400/30 font-medium">
-                        <i class="fa-solid fa-inbox w-5 text-center" aria-hidden="true"></i><span>Review Queue</span>
-                    </a>
-                    <a href="supervisor_logbooks.html?filter=pending" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">
-                        <i class="fa-solid fa-clock-rotate-left w-5 text-center text-amber-400" aria-hidden="true"></i>
-                        <span class="flex-1">Pending Reviews</span>
-                        <span id="pending-count-badge" class="bg-amber-500/20 text-amber-300 text-xs px-2 py-0.5 rounded-full font-bold">0</span>
-                    </a>
-                    <a href="supervisor_logbooks.html?filter=reviewed" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">
-                        <i class="fa-solid fa-circle-check w-5 text-center" aria-hidden="true"></i><span>My Reviews</span>
-                    </a>
-                    <a href="supervisor_logbooks.html?filter=all" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">
-                        <i class="fa-solid fa-book w-5 text-center" aria-hidden="true"></i><span>All Student Logbooks</span>
-                    </a>
-                    <a href="supervisor_reports.html" class="flex items-center space-x-3 px-4 py-3 rounded-lg hover:bg-slate-800 hover:text-white transition-colors">
-                        <i class="fa-solid fa-chart-column w-5 text-center" aria-hidden="true"></i><span>Evaluation Reports</span>
-                    </a>
-                </nav>
-            </div>
-            <div class="p-4 border-t border-slate-800">
-                <a id="logoutBtn" href="#" class="flex items-center space-x-3 px-4 py-3 rounded-lg text-rose-400 hover:bg-rose-950/30 hover:text-rose-300 transition-colors font-medium">
-                    <i class="fa-solid fa-right-from-bracket w-5 text-center" aria-hidden="true"></i><span>Logout</span>
-                </a>
-            </div>
-        </aside>
-
-        <div class="flex-1 flex flex-col min-w-0">
-            <header class="bg-white border-b border-slate-200 px-6 py-4 shadow-sm">
-                <div class="flex items-center justify-between gap-4 flex-wrap">
-                    <div>
-                        <p class="text-xs font-semibold uppercase tracking-[0.18em] text-amber-600">Supervisor dashboard</p>
-                        <h1 class="text-2xl font-bold text-slate-900 mt-1">Review Queue</h1>
-                        <p class="text-sm text-slate-500 mt-1">Evaluate student submissions, prioritize pending reviews, and give actionable feedback.</p>
-                    </div>
-                    <div class="flex items-center space-x-3">
-                        <div class="text-right hidden sm:block">
-                            <p class="text-sm font-medium text-slate-700" data-user-name>Supervisor</p>
-                            <p class="text-xs text-slate-500 capitalize" data-user-role>supervisor</p>
-                        </div>
-                        <div class="h-10 w-10 rounded-full bg-amber-500 flex items-center justify-center text-white font-semibold text-sm" data-user-avatar>SU</div>
-                    </div>
-                </div>
-            </header>
-
-            <main class="flex-1 overflow-y-auto p-6 space-y-6">
-                <section class="bg-gradient-to-r from-amber-50 to-white border border-amber-100 rounded-xl p-5 flex items-center justify-between gap-4 flex-wrap">
-                    <div>
-                        <h2 class="text-lg font-semibold text-slate-900">Today's review focus</h2>
-                        <p id="supervisor-focus-text" class="text-sm text-slate-600 mt-1">Loading your review workload…</p>
-                    </div>
-                    <a href="supervisor_logbooks.html?filter=pending" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-amber-500 text-white text-sm font-semibold hover:bg-amber-600 transition-colors">
-                        <i class="fa-solid fa-clipboard-list" aria-hidden="true"></i> Open pending queue
-                    </a>
-                </section>
-
-                <div id="supervisor-stats" data-supervisor-stats class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5" aria-live="polite">
-                    <div class="bg-white p-6 rounded-xl border border-slate-200 shadow-sm text-slate-500">Loading review stats…</div>
-                </div>
-
-                <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
-                    <div class="xl:col-span-2 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                        <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-                            <div>
-                                <h2 class="text-lg font-semibold text-slate-900">Pending submissions queue</h2>
-                                <p class="text-sm text-slate-500">Oldest submissions are shown first so nothing gets stuck.</p>
-                            </div>
-                            <a href="supervisor_logbooks.html?filter=pending" class="text-sm font-medium text-amber-700 hover:text-amber-900">View all</a>
-                        </div>
-                        <div class="overflow-x-auto">
-                            <table class="w-full text-left border-collapse">
-                                <thead>
-                                    <tr class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                                        <th class="px-6 py-3">Student</th>
-                                        <th class="px-6 py-3">Submitted</th>
-                                        <th class="px-6 py-3">Activities</th>
-                                        <th class="px-6 py-3">Waiting</th>
-                                        <th class="px-6 py-3 text-right">Action</th>
-                                    </tr>
-                                </thead>
-                                <tbody id="pending-table-body" data-pending-body class="divide-y divide-slate-100 text-sm text-slate-700">
-                                    <tr><td class="px-6 py-6 text-slate-500" colspan="5">Loading pending logbooks…</td></tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </div>
-
-                    <div class="bg-white rounded-xl border border-slate-200 shadow-sm p-6">
-                        <div class="mb-4">
-                            <h2 class="text-lg font-semibold text-slate-900">Students awaiting feedback</h2>
-                            <p class="text-sm text-slate-500">Students with the most pending entries.</p>
-                        </div>
-                        <div id="supervisor-student-load" aria-live="polite" class="space-y-3">
-                            <p class="text-sm text-slate-500">Loading student queue…</p>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                    <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between gap-3">
-                        <div>
-                            <h2 class="text-lg font-semibold text-slate-900">Recently reviewed by you</h2>
-                            <p class="text-sm text-slate-500">Your latest review decisions and feedback.</p>
-                        </div>
-                        <a href="supervisor_logbooks.html?filter=reviewed" class="text-sm font-medium text-amber-700 hover:text-amber-900">View all</a>
-                    </div>
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-left border-collapse">
-                            <thead>
-                                <tr class="bg-slate-50 text-xs font-semibold uppercase tracking-wider text-slate-500 border-b border-slate-200">
-                                    <th class="px-6 py-3">Student</th>
-                                    <th class="px-6 py-3">Logbook date</th>
-                                    <th class="px-6 py-3">Decision</th>
-                                    <th class="px-6 py-3">Your feedback</th>
-                                    <th class="px-6 py-3 text-right">Action</th>
-                                </tr>
-                            </thead>
-                            <tbody id="supervisor-reviewed-body" class="divide-y divide-slate-100 text-sm text-slate-700">
-                                <tr><td class="px-6 py-6 text-slate-500" colspan="5">Loading your recent reviews…</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                </div>
-            </main>
+<body>
+  <div class="sv-shell">
+    <aside class="sv-side">
+      <div>
+        <div class="sv-brand">
+          <div class="kicker">Supervisor role</div>
+          <h2><i class="fa-solid fa-clipboard-check" style="color:#f0b06a;margin-right:8px;"></i>Review Cockpit</h2>
+          <p>Evaluate assigned student logbooks and give feedback.</p>
         </div>
+        <nav class="sv-nav" aria-label="Supervisor navigation">
+          <a href="supervisor_dashboard.html" class="active" aria-current="page"><i class="fa-solid fa-inbox w-5 text-center"></i><span>Review Queue</span></a>
+          <a href="supervisor_logbooks.html?filter=pending"><i class="fa-solid fa-clock-rotate-left w-5 text-center"></i><span>Pending Reviews</span><span id="pending-count-badge" class="sv-badge">0</span></a>
+          <a href="supervisor_logbooks.html?filter=reviewed"><i class="fa-solid fa-circle-check w-5 text-center"></i><span>My Reviews</span></a>
+          <a href="supervisor_logbooks.html?filter=all"><i class="fa-solid fa-book w-5 text-center"></i><span>Assigned Logbooks</span></a>
+          <a href="supervisor_reports.html"><i class="fa-solid fa-chart-column w-5 text-center"></i><span>Evaluation Reports</span></a>
+        </nav>
+      </div>
+      <div>
+        <a id="logoutBtn" href="#" class="sv-logout"><i class="fa-solid fa-right-from-bracket"></i><span>Logout</span></a>
+      </div>
+    </aside>
+
+    <div class="sv-main">
+      <header class="sv-top">
+        <div>
+          <div class="eyebrow">Supervisor dashboard</div>
+          <h1>Review Queue</h1>
+          <p>Prioritize pending submissions from your assigned students and record clear approval/rejection feedback.</p>
+        </div>
+        <div class="sv-person">
+          <div style="text-align:right;">
+            <div style="font-weight:700;color:#2a211c;" data-user-name>Supervisor</div>
+            <div style="font-size:.85rem;color:#7a6d64;text-transform:capitalize;" data-user-role>supervisor</div>
+          </div>
+          <div class="sv-avatar" data-user-avatar>SU</div>
+        </div>
+      </header>
+
+      <main class="sv-content">
+        <section class="sv-focus">
+          <div>
+            <h2>Today's review focus</h2>
+            <p id="supervisor-focus-text">Loading your review workload…</p>
+          </div>
+          <a href="supervisor_logbooks.html?filter=pending"><i class="fa-solid fa-list-check"></i> Open pending queue</a>
+        </section>
+
+        <section id="supervisor-stats" data-supervisor-stats class="sv-stats" aria-live="polite">
+          <div class="sv-stat"><div class="label">Loading</div><div class="value">…</div><div class="meta">Fetching review stats</div></div>
+        </section>
+
+        <section class="sv-grid">
+          <div class="sv-panel">
+            <div class="sv-panel-head">
+              <div>
+                <h2>Pending submissions queue</h2>
+                <p>Oldest assigned submissions first so nothing gets stuck.</p>
+              </div>
+              <a href="supervisor_logbooks.html?filter=pending">View all</a>
+            </div>
+            <div style="overflow:auto;">
+              <table class="sv-table">
+                <thead><tr><th>Student</th><th>Submitted</th><th>Activities</th><th>Waiting</th><th style="text-align:right;">Action</th></tr></thead>
+                <tbody id="pending-table-body" data-pending-body>
+                  <tr><td colspan="5" style="padding:24px;color:#7a6d64;">Loading pending logbooks…</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="sv-panel">
+            <div class="sv-panel-head">
+              <div>
+                <h2>Students awaiting feedback</h2>
+                <p>Assigned students with the most pending entries.</p>
+              </div>
+            </div>
+            <div id="supervisor-student-load" class="sv-sidepad" aria-live="polite">
+              <p style="color:#7a6d64;">Loading student queue…</p>
+            </div>
+          </div>
+        </section>
+
+        <section class="sv-panel">
+          <div class="sv-panel-head">
+            <div>
+              <h2>Recently reviewed by you</h2>
+              <p>Your latest decisions and feedback for assigned students.</p>
+            </div>
+            <a href="supervisor_logbooks.html?filter=reviewed">View all</a>
+          </div>
+          <div style="overflow:auto;">
+            <table class="sv-table">
+              <thead><tr><th>Student</th><th>Logbook date</th><th>Decision</th><th>Your feedback</th><th style="text-align:right;">Action</th></tr></thead>
+              <tbody id="supervisor-reviewed-body">
+                <tr><td colspan="5" style="padding:24px;color:#7a6d64;">Loading your recent reviews…</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+      </main>
     </div>
-    <noscript><p style="padding:16px">JavaScript is required to load this dashboard.</p></noscript>
-    <script type="module" src="./supervisor_dashboard.js"></script>
+  </div>
+  <noscript><p style="padding:16px">JavaScript is required to load this dashboard.</p></noscript>
+  <script type="module" src="./supervisor_dashboard.js"></script>
 </body>
 </html>

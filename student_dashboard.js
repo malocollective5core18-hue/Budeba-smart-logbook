@@ -76,41 +76,44 @@ async function renderStudentDashboard(user) {
 
     if (statsTarget) {
       statsTarget.innerHTML = `
-        <article class="card"><div class="card-icon-wrap blue"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i></div><div><h3>${total}</h3><p>My total entries</p></div></article>
-        <article class="card"><div class="card-icon-wrap amber"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></div><div><h3>${pending}</h3><p>Awaiting review</p></div></article>
-        <article class="card"><div class="card-icon-wrap green"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div><div><h3>${approved}</h3><p>Approved entries</p></div></article>
-        <article class="card"><div class="card-icon-wrap rose"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></div><div><h3>${rejected}</h3><p>Needs revision</p></div></article>`;
+        <article class="sd-stat"><div class="icon i-blue"><i class="fa-solid fa-book-bookmark" aria-hidden="true"></i></div><div class="value">${total}</div><div class="label">My total entries</div></article>
+        <article class="sd-stat"><div class="icon i-amber"><i class="fa-solid fa-hourglass-half" aria-hidden="true"></i></div><div class="value">${pending}</div><div class="label">Awaiting review</div></article>
+        <article class="sd-stat"><div class="icon i-green"><i class="fa-solid fa-circle-check" aria-hidden="true"></i></div><div class="value">${approved}</div><div class="label">Approved entries</div></article>
+        <article class="sd-stat"><div class="icon i-rose"><i class="fa-solid fa-circle-xmark" aria-hidden="true"></i></div><div class="value">${rejected}</div><div class="label">Needs revision</div></article>`;
     }
 
     if (actionTarget) {
+      const pill = (status) => { const n = String(status||'Pending').toLowerCase(); const cls = n==='approved'?'approved':n==='rejected'?'rejected':'pending'; return `<span class="sd-pill ${cls}">${escapeHtml(status||'Pending')}</span>`; };
       const items = rejectedWithFeedback.length ? rejectedWithFeedback.map((entry) => `
-        <li class="attention-item">
-          <div class="attention-meta"><span class="attention-date">${escapeHtml(formatDate(entry.date))}</span>${statusPill(entry.status)}</div>
-          <p class="attention-text">${escapeHtml((entry.activities || 'Logbook entry').slice(0, 90))}${(entry.activities || '').length > 90 ? '…' : ''}</p>
-          <p class="attention-feedback"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> ${escapeHtml(entry.reviewer_comment || 'Reviewer left no comment.')}</p>
-        </li>`).join('') : `<div class="empty-state compact"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p>${pending > 0 ? 'No rejected entries. Your pending submissions are waiting for review.' : 'No action needed right now. Keep logging your daily activities.'}</p></div>`;
-      actionTarget.innerHTML = `<div class="panel-header"><div><h3><i class="fa-solid fa-triangle-exclamation text-amber" aria-hidden="true"></i> Needs your attention</h3><p class="panel-sub">Rejected entries with supervisor feedback that you may need to act on.</p></div></div>${rejectedWithFeedback.length ? `<ul class="attention-list">${items}</ul>` : items}`;
+        <li>
+          <div class="sd-meta"><span class="sd-date">${escapeHtml(formatDate(entry.date))}</span>${pill(entry.status)}</div>
+          <p class="sd-text">${escapeHtml((entry.activities || 'Logbook entry').slice(0, 100))}${(entry.activities || '').length > 100 ? '…' : ''}</p>
+          <p class="sd-feedback"><i class="fa-solid fa-comment-dots" aria-hidden="true"></i> ${escapeHtml(entry.reviewer_comment || 'Reviewer left no comment.')}</p>
+        </li>`).join('') : `<div class="sd-empty"><i class="fa-solid fa-circle-check" aria-hidden="true"></i><p style="margin:10px 0 0;">${pending > 0 ? 'No rejected entries. Your pending submissions are waiting for review.' : 'No action needed right now. Keep logging your daily activities.'}</p></div>`;
+      actionTarget.innerHTML = `<div class="sd-panel-head"><div><h3>Needs your attention</h3><p class="sub">Supervisor feedback on entries that need revision.</p></div></div>${rejectedWithFeedback.length ? `<ul class="sd-list">${items}</ul>` : items}`;
     }
 
     if (progressTarget) {
       const pct = (count) => (total ? Math.round((count / total) * 100) : 0);
+      const statusPillLocal = (status) => { const n = String(status||'Pending').toLowerCase(); const cls = n==='approved'?'approved':n==='rejected'?'rejected':'pending'; return `<span class="sd-pill ${cls}">${escapeHtml(status||'Pending')}</span>`; };
       progressTarget.innerHTML = `
-        <div class="panel-header"><div><h3><i class="fa-solid fa-chart-simple text-blue" aria-hidden="true"></i> My progress</h3><p class="panel-sub">A quick view of your submission outcomes.</p></div><span class="metric-badge">${approvalRate}% approved</span></div>
-        <div class="progress-stack">
-          <div class="progress-row"><div class="progress-label"><span>Approved</span><span>${approved}/${total || 0}</span></div><div class="progress-track"><div class="progress-fill green" style="width:${pct(approved)}%"></div></div></div>
-          <div class="progress-row"><div class="progress-label"><span>Pending</span><span>${pending}/${total || 0}</span></div><div class="progress-track"><div class="progress-fill amber" style="width:${pct(pending)}%"></div></div></div>
-          <div class="progress-row"><div class="progress-label"><span>Rejected</span><span>${rejected}/${total || 0}</span></div><div class="progress-track"><div class="progress-fill rose" style="width:${pct(rejected)}%"></div></div></div>
+        <div class="sd-panel-head"><div><h3>My progress</h3><p class="sub">How your submissions are moving through review.</p></div><span class="sd-pill approved">${approvalRate}% approved</span></div>
+        <div>
+          <div class="sd-progress-row"><div class="sd-progress-label"><span>Approved</span><span>${approved}/${total || 0}</span></div><div class="sd-track"><div class="sd-fill green" style="width:${pct(approved)}%"></div></div></div>
+          <div class="sd-progress-row"><div class="sd-progress-label"><span>Pending</span><span>${pending}/${total || 0}</span></div><div class="sd-track"><div class="sd-fill amber" style="width:${pct(pending)}%"></div></div></div>
+          <div class="sd-progress-row"><div class="sd-progress-label"><span>Rejected</span><span>${rejected}/${total || 0}</span></div><div class="sd-track"><div class="sd-fill rose" style="width:${pct(rejected)}%"></div></div></div>
         </div>
-        <div class="progress-note"><p><strong>Last submission:</strong> ${latest ? escapeHtml(formatDate(latest.date)) : 'No submissions yet'}</p><p><strong>Latest status:</strong> ${latest ? statusPill(latest.status) : '<span class="muted">—</span>'}</p></div>`;
+        <div class="sd-note"><div><strong>Last submission:</strong> ${latest ? escapeHtml(formatDate(latest.date)) : 'No submissions yet'}</div><div><strong>Latest status:</strong> ${latest ? statusPillLocal(latest.status) : '<span style="color:#7a8f87">—</span>'}</div></div>`;
     }
 
     if (recentTarget) {
       const recent = myLogbooks.slice(0, 5);
+      const statusPillLocal = (status) => { const n = String(status||'Pending').toLowerCase(); const cls = n==='approved'?'approved':n==='rejected'?'rejected':'pending'; return `<span class="sd-pill ${cls}">${escapeHtml(status||'Pending')}</span>`; };
       recentTarget.innerHTML = recent.length ? `
-        <div class="panel"><div class="panel-header"><div><h3>My recent logbooks</h3><p class="panel-sub">Your latest submissions and their review status.</p></div><a class="panel-link" href="my_logbooks.html">View all</a></div>
-          <div class="table-wrap"><table class="data-table"><thead><tr><th>Date</th><th>Activities</th><th>Status</th><th>Feedback</th></tr></thead><tbody>
-            ${recent.map((entry) => `<tr><td>${escapeHtml(formatDate(entry.date))}</td><td>${escapeHtml((entry.activities || '—').slice(0, 70))}${(entry.activities || '').length > 70 ? '…' : ''}</td><td>${statusPill(entry.status)}</td><td class="muted">${escapeHtml(entry.reviewer_comment || 'No feedback yet')}</td></tr>`).join('')}
-          </tbody></table></div></div>` : `<div class="panel"><div class="empty-state">No logbooks yet. <a class="btn-link" href="add_logbook_page.html">Create your first logbook</a>.</div></div>`;
+        <div class="sd-panel"><div class="sd-panel-head"><div><h3>My recent logbooks</h3><p class="sub">Your latest submissions and their review status.</p></div><a href="my_logbooks.html" style="color:#1f7a5a;font-weight:700;text-decoration:none;">View all</a></div>
+          <div class="sd-table-wrap"><table class="sd-table"><thead><tr><th>Date</th><th>Activities</th><th>Status</th><th>Supervisor feedback</th></tr></thead><tbody>
+            ${recent.map((entry) => `<tr><td>${escapeHtml(formatDate(entry.date))}</td><td>${escapeHtml((entry.activities || '—').slice(0, 80))}${(entry.activities || '').length > 80 ? '…' : ''}</td><td>${statusPillLocal(entry.status)}</td><td style="color:#617a70;">${escapeHtml(entry.reviewer_comment || 'No feedback yet')}</td></tr>`).join('')}
+          </tbody></table></div></div>` : `<div class="sd-panel"><div class="sd-empty">No logbooks yet. <a href="add_logbook_page.html" style="color:#1f7a5a;font-weight:700;">Create your first logbook</a>.</div></div>`;
     }
 
     setText('stat-total', String(total));

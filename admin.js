@@ -80,11 +80,7 @@ async function init() {
     panels.forEach((p) => p.classList.toggle('hidden', p.dataset.panel !== tabId));
     buttons.forEach((btn) => {
       const active = btn.dataset.tab === tabId;
-      btn.classList.toggle('bg-cyan-600', active);
-      btn.classList.toggle('text-white', active);
-      btn.classList.toggle('text-slate-400', !active);
-      btn.classList.toggle('hover:bg-slate-800', !active);
-      btn.classList.toggle('hover:text-white', !active);
+      btn.classList.toggle('active', active);
     });
     setText('page-title', tabLabels[tabId] || tabId);
   }
