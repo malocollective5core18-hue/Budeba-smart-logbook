@@ -200,7 +200,8 @@
       setSubmitting(true);
       showStatus('Submitting your logbook...', 'info');
       try {
-        await createLogbookEntry({ date, location, activities, problem, solution }, photoFile);
+        const result = await createLogbookEntry({ date, location, activities, problem, solution }, photoFile);
+        if (result?.error) throw new Error(result.error);
         showStatus('Logbook submitted successfully. Redirecting...', 'success');
         form.reset();
         setTimeout(() => { window.location.href = 'my_logbooks.html'; }, 900);

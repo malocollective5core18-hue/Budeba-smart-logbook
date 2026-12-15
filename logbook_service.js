@@ -2,14 +2,15 @@ import { supabase } from './supabase_client.js';
 import { uploadLogbookPhoto } from './cloudinary.js';
 
 export function normalizeRole(role) {
-  return role ? String(role).trim().toLowerCase() : 'student';
+  return role ? String(role).trim().toLowerCase() : '';
 }
 
 export function getHomePageForRole(role) {
   const normalized = normalizeRole(role);
   if (normalized === 'admin') return 'admin_dashboard.html';
   if (normalized === 'supervisor') return 'supervisor_dashboard.html';
-  return 'student_dashboard.html';
+  if (normalized === 'student') return 'student_dashboard.html';
+  return 'index.html';
 }
 
 export function escapeHtml(value) {
@@ -64,8 +65,12 @@ function entryFromRow(row) {
     cloudinary_public_id: row.cloudinary_public_id,
     status: row.status,
     reviewer_comment: row.reviewer_comment,
-    reviewed_at: row.reviewed_at,
-    created_at: row.created_at,
+    reviewedBy: row.reviewed_by || null,
+    reviewed_by: row.reviewed_by || null,
+    reviewedAt: row.reviewed_at || null,
+    reviewed_at: row.reviewed_at || null,
+    createdAt: row.created_at || null,
+    created_at: row.created_at || null,
   };
 }
 
@@ -82,17 +87,30 @@ export async function getCurrentUser() {
     .select('id, full_name, registration_number, email, role, created_at')
     .eq('id', user.id)
     .maybeSingle();
+
   if (profileError) {
     console.error('Unable to load profile:', profileError.message);
+    return {
+      id: user.id,
+      fullname: user.user_metadata?.full_name || user.email || 'User',
+      regno: user.user_metadata?.registration_number || '',
+      email: user.email || '',
+      role: 'unknown',
+      profileError: true,
+      createdAt: user.created_at || null,
+    };
   }
+
   if (profile) return profileFromRow(profile);
-  // Fallback when a profile row is missing; role defaults to student for safety.
+
+  // Profile row is missing. Do NOT silently treat as student.
   return {
     id: user.id,
     fullname: user.user_metadata?.full_name || user.email || 'User',
     regno: user.user_metadata?.registration_number || '',
     email: user.email || '',
-    role: 'student',
+    role: 'unknown',
+    profileMissing: true,
     createdAt: user.created_at || null,
   };
 }
@@ -119,19 +137,26 @@ export async function loginUser({ email, password }) {
   if (error) return { data: null, error: error.message };
 
   const profile = await getCurrentUser();
+  if (profile?.profileMissing) {
+    await supabase.auth.signOut();
+    return {
+      data: null,
+      error: 'Your account was authenticated, but no profile record was found. Please contact an administrator to set up your account role.',
+    };
+  }
+  if (profile?.profileError) {
+    await supabase.auth.signOut();
+    return {
+      data: null,
+      error: 'Your account was authenticated, but your profile could not be loaded. Please try again or contact an administrator.',
+    };
+  }
   if (profile) return { data: profile, error: null };
 
-  // Fallback when a profile row is missing; keep return shape consistent.
+  await supabase.auth.signOut();
   return {
-    data: {
-      id: data.user.id,
-      fullname: data.user.user_metadata?.full_name || data.user.email || 'User',
-      regno: data.user.user_metadata?.registration_number || '',
-      email: data.user.email || '',
-      role: 'student',
-      createdAt: data.user.created_at || null,
-    },
-    error: null,
+    data: null,
+    error: 'Unable to load your account profile. Please contact an administrator.',
   };
 }
 

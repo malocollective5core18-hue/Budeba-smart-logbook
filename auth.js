@@ -25,7 +25,27 @@ function setBusy(form, busy, busyLabel) {
 
 const currentUser = await getCurrentUser();
 if ((page === 'index.html' || page === '' || page === 'register.html') && currentUser) {
-  window.location.replace(getHomePageForRole(currentUser.role));
+  if (currentUser.profileMissing || currentUser.profileError || !['admin', 'supervisor', 'student'].includes(String(currentUser.role || '').toLowerCase())) {
+    const msg = currentUser.profileMissing
+      ? 'Your account is missing a profile record. Please contact an administrator to assign your role.'
+      : currentUser.profileError
+        ? 'Your profile could not be loaded. Please refresh or contact an administrator.'
+        : 'Your account role is not recognized. Please contact an administrator.';
+    setStatus(msg + ' You can sign out and try a different account.', 'error');
+    const loginFormEl = document.getElementById('loginForm');
+    if (loginFormEl && !document.getElementById('forceLogoutBtn')) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.id = 'forceLogoutBtn';
+      btn.className = 'login-btn';
+      btn.style.marginTop = '12px';
+      btn.textContent = 'Sign out';
+      btn.addEventListener('click', async () => { await logoutUser(); window.location.reload(); });
+      loginFormEl.insertAdjacentElement('afterend', btn);
+    }
+  } else {
+    window.location.replace(getHomePageForRole(currentUser.role));
+  }
 }
 
 const loginForm = document.getElementById('loginForm');
@@ -42,7 +62,12 @@ if (loginForm) {
         setStatus(error, 'error');
         return;
       }
-      window.location.href = getHomePageForRole(data?.role);
+      const role = String(data?.role || '').toLowerCase();
+      if (!['admin', 'supervisor', 'student'].includes(role)) {
+        setStatus('Your account role is not recognized. Please contact an administrator.', 'error');
+        return;
+      }
+      window.location.href = getHomePageForRole(role);
     } catch (error) {
       console.error('Login failed:', error);
       setStatus('Unable to sign in. Please check your connection and try again.', 'error');
